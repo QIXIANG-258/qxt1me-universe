@@ -3,4 +3,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://universe.qxt1me.dpdns.org/sitemap.xml
+Sitemap: https://universe.qxtime.dev/sitemap.xml

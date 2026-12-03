@@ -41,9 +41,9 @@
   /* ---------------------------------------------------------
      2. 搜索 / 直达
      --------------------------------------------------------- */
-  var BLOG = "https://blog.qxt1me.dpdns.org/";
-  var GEAR = "https://gear-search.qxt1me.dpdns.org/";
-  var G2048 = "https://2048.qxt1me.dpdns.org/";
+  var BLOG = "https://blog.qxtime.dev/";
+  var GEAR = "https://gear.qxtime.dev/";
+  var G2048 = "https://2048.qxtime.dev/";
 
   /* 站点直达。前缀对应「站点」栏里的站名，不是站内某页 ——
      universe 只负责把前缀解析到「哪个站」。
@@ -322,7 +322,7 @@
           任何人打开 DevTools 或直接读 app.js 都能看到；localStorage
           也能手动改。所以它只挡住了「随便点进来的陌生人」，
           **绝不能**拿它保护任何真正私密的东西。
-          https://gis.qxt1me.dpdns.org/ 本身是公开可访问的，
+          https://gis.qxtime.dev/ 本身是公开可访问的，
           这里做的只是「不在导航里给他看」。
        ② 解锁结果持久化的键是 uvUnlock，值固定为 "1"
           （不是存码本身 —— 存码等于把码留在本地明文里，
