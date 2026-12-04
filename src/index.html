@@ -57,9 +57,12 @@
       } catch (e) {}
     </script>
 
-    <!-- 自托管字体声明（从 blog 机械抽取，勿手改；由构建脚本生成） -->
-    <link rel="stylesheet" href="css/fonts.css?v=d88428743c" />
-    <link rel="stylesheet" href="css/style.css?v=08d1fcf536" />
+    <!-- 首屏核心字体预加载（core 41 KB + uv 29.5 KB，跳过 299 KB 的 rest 全片） -->
+    <link rel="preload" href="fonts/qx-serif-semibold-core.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/qx-serif-semibold-uv.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- 自托管字体声明 -->
+    <link rel="stylesheet" href="css/fonts.css?v=4847ec21c6" />
+    <link rel="stylesheet" href="css/style.css?v=bcc83c6309" />
     <!-- 站点图标（2026-10-07）：源图是一张光圈/快门线稿。
          ⚠️ 图标**自带深色圆角底**（站点暖黑 #0f0f0f）+ 暖白线稿 ——
             不能做「透明底 + 深色线」，否则浏览器深色主题的标签栏上会看不见

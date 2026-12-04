@@ -1331,15 +1331,17 @@ html[lang="en"] .foot-name {
 }
 .visits-today:empty { display: none; }
 
-/* 窄屏：缩小内距，省横向空间（位置仍是固定的左下角，不随滚动移动） */
+/* 窄屏：改为静态流居中落在页脚下方，彻底避免滚动中段压住卡片行文字（如 xicons） */
 @media (max-width: 620px) {
   .visits {
-    left: 10px;
-    bottom: 10px;
-    padding: 5px 9px 5px 8px;
-    font-size: .68rem;
-    gap: .38em;
+    position: static;
+    display: inline-flex;
+    margin: 0 auto 24px;
+    padding: 5px 11px 5px 10px;
+    font-size: .72rem;
+    gap: .4em;
   }
+  .visits.is-off { opacity: 1; }
   /* 手机上「今日 +N」省掉 —— 横向空间紧张，且当日数字在手机上意义弱 */
   .visits-today { display: none; }
 }
