@@ -352,6 +352,7 @@
   function applyUnlock() {
     if (isUnlocked()) document.documentElement.setAttribute("data-gis", "on");
     else document.documentElement.removeAttribute("data-gis");
+    if (typeof refreshClusters === "function") refreshClusters();
   }
   applyUnlock();
 
@@ -714,7 +715,9 @@
 
   function setSceneWeather(kind) {
     if (!sceneEl) return;
-    sceneEl.setAttribute("data-weather", kind || "clear");
+    var k = kind || "clear";
+    sceneEl.setAttribute("data-weather", k);
+    document.documentElement.setAttribute("data-weather", k);
   }
 
   function updateScene() {
@@ -724,6 +727,7 @@
     var part = daypartOf(h, m);
     if (sceneEl.getAttribute("data-daypart") !== part) {
       sceneEl.setAttribute("data-daypart", part);
+      document.documentElement.setAttribute("data-daypart", part);
     }
     setGlowPosition(h, m);
     /* 首帧填好后淡入（CSS 里 .scene 初始 opacity:0） */
@@ -860,8 +864,310 @@
     loadVisits();
   }
 
+  /* ---------------------------------------------------------
+     ★ 2026-12-06 星空重构 v2：
+       右上角箭头抽屉 + 三团无形状弥散星云自由飘动 + 点击放大居中展开卫星
+     --------------------------------------------------------- */
+  var hudBar = $(".hud-bar");
+  if (hudBar) {
+    var syncHudScroll = function () {
+      hudBar.classList.toggle("is-scrolled", (window.scrollY || 0) > 24);
+    };
+    window.addEventListener("scroll", syncHudScroll, { passive: true });
+    syncHudScroll();
+  }
+
+  var toolsDrawer = $("#toolsDrawer");
+  var toolsToggle = $("#toolsToggle");
+  if (toolsDrawer && toolsToggle) {
+    toolsToggle.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      var open = toolsDrawer.classList.toggle("is-open");
+      toolsToggle.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("click", function (ev) {
+      if (!toolsDrawer.classList.contains("is-open")) return;
+      if (ev.target && ev.target.closest && ev.target.closest("#toolsDrawer")) return;
+      toolsDrawer.classList.remove("is-open");
+      toolsToggle.setAttribute("aria-expanded", "false");
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && toolsDrawer.classList.contains("is-open")) {
+        toolsDrawer.classList.remove("is-open");
+        toolsToggle.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  var cosmosEl = $("#cosmos");
+  var boardsEl = $("#boards");
+  var clusterEls = cosmosEl ? Array.prototype.slice.call(cosmosEl.querySelectorAll(".cluster")) : [];
+  var activeCluster = null;
+  var driftReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 三团星云的自由飘动状态（相对 .boards 中心偏移 px）
+  var driftState = [
+    { x: -270, y: -22, vx: 0.24,  vy: 0.16,  ph: 0.4,  hover: false },
+    { x: 10,   y: 42,  vx: -0.20, vy: -0.18, ph: 2.1,  hover: false },
+    { x: 275,  y: -26, vx: -0.22, vy: 0.19,  ph: 4.3,  hover: false }
+  ];
+
+  function visibleSats(cl) {
+    return Array.prototype.slice.call(cl.querySelectorAll(".sat-field a")).filter(function (a) {
+      if (a.id === "gisEntry") return document.documentElement.getAttribute("data-gis") === "on";
+      return !a.hidden;
+    });
+  }
+
+  function layoutClusterSats(cl) {
+    var sats = visibleSats(cl);
+    var n = sats.length;
+    var vw = window.innerWidth || 1280;
+    var rx = Math.round(Math.min(310, Math.max(200, vw * 0.25)));
+    var ry = n >= 6 ? 146 : 128;
+    cl.style.setProperty("--rx", rx + "px");
+    cl.style.setProperty("--ry", ry + "px");
+    var startAngle = n === 2 ? Math.PI : -Math.PI / 2;
+    for (var i = 0; i < n; i++) {
+      var ang = startAngle + (Math.PI * 2 * i) / n;
+      var sx = Math.round(Math.cos(ang) * rx);
+      var sy = Math.round(Math.sin(ang) * ry);
+      sats[i].style.setProperty("--sx", sx + "px");
+      sats[i].style.setProperty("--sy", sy + "px");
+      sats[i].style.setProperty("--delay", (i * 42) + "ms");
+    }
+  }
+
+  function refreshClusters() {
+    if (!clusterEls || !clusterEls.length) return;
+    var isEn = document.documentElement.lang === "en";
+    clusterEls.forEach(function (cl) {
+      var sats = visibleSats(cl);
+      var cntEl = cl.querySelector(".cluster-count");
+      if (cntEl) cntEl.textContent = isEn ? (sats.length + " stars") : (sats.length + " 颗星");
+      var dotsEl = cl.querySelector(".cluster-dots");
+      if (dotsEl && dotsEl.childElementCount !== sats.length) {
+        dotsEl.innerHTML = "";
+        for (var i = 0; i < sats.length; i++) {
+          var d = document.createElement("span");
+          d.className = "cluster-dot";
+          var a = (Math.PI * 2 * i) / Math.max(1, sats.length) + 0.45;
+          var r = 46 + (i % 3) * 18;
+          d.style.setProperty("--dx", Math.round(Math.cos(a) * r) + "px");
+          d.style.setProperty("--dy", Math.round(Math.sin(a) * r * 0.78) + "px");
+          d.style.setProperty("--ds", (4 + (i % 2) * 2) + "px");
+          d.style.setProperty("--dt", (2.4 + (i % 4) * 0.7).toFixed(1) + "s");
+          d.style.setProperty("--dd", (-i * 0.55).toFixed(2) + "s");
+          dotsEl.appendChild(d);
+        }
+      }
+      layoutClusterSats(cl);
+    });
+  }
+
+  function positionActiveClusters() {
+    if (window.innerWidth <= 760) return;
+    var dockIdx = 0;
+    clusterEls.forEach(function (cl) {
+      cl.classList.remove("is-drifting");
+      if (cl === activeCluster) {
+        cl.style.transform = "translate3d(0px, 24px, 0)";
+      } else {
+        var dx = dockIdx === 0 ? -78 : 78;
+        cl.style.transform = "translate3d(" + dx + "px, -192px, 0)";
+        dockIdx++;
+      }
+    });
+  }
+
+  function setActiveCluster(target) {
+    if (!cosmosEl) return;
+    activeCluster = (activeCluster === target) ? null : target;
+    cosmosEl.classList.toggle("has-active", !!activeCluster);
+    clusterEls.forEach(function (cl) {
+      var on = (cl === activeCluster);
+      cl.classList.toggle("is-active", on);
+      var core = cl.querySelector(".cluster-core");
+      if (core) core.setAttribute("aria-expanded", String(on));
+      if (on) layoutClusterSats(cl);
+    });
+    if (activeCluster) {
+      positionActiveClusters();
+    } else if (window.innerWidth > 760) {
+      clusterEls.forEach(function (cl, idx) {
+        var st = driftState[idx];
+        cl.style.transform = "translate3d(" + st.x.toFixed(1) + "px," + st.y.toFixed(1) + "px,0)";
+      });
+      setTimeout(function () {
+        if (!activeCluster) clusterEls.forEach(function (cl) { cl.classList.add("is-drifting"); });
+      }, 740);
+    }
+  }
+
+  if (cosmosEl && clusterEls.length) {
+    clusterEls.forEach(function (cl, idx) {
+      var core = cl.querySelector(".cluster-core");
+      if (core) {
+        core.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          setActiveCluster(cl);
+        });
+        core.addEventListener("pointerenter", function () { if (driftState[idx]) driftState[idx].hover = true; });
+        core.addEventListener("pointerleave", function () { if (driftState[idx]) driftState[idx].hover = false; });
+      }
+      if (window.innerWidth > 760) {
+        cl.classList.add("is-drifting");
+        cl.style.transform = "translate3d(" + driftState[idx].x + "px," + driftState[idx].y + "px,0)";
+      }
+    });
+
+    (function tickNebulaDrift() {
+      if (!activeCluster && !driftReduced && window.innerWidth > 760 && boardsEl) {
+        var bw = boardsEl.clientWidth || 960;
+        var bh = boardsEl.clientHeight || 440;
+        var maxX = Math.max(220, bw * 0.38);
+        var maxY = Math.max(90, bh * 0.30);
+        for (var i = 0; i < clusterEls.length; i++) {
+          var st = driftState[i];
+          var speed = st.hover ? 0.14 : 1.0;
+          st.ph += 0.007 * speed;
+          st.x += (st.vx + Math.sin(st.ph) * 0.14) * speed;
+          st.y += (st.vy + Math.cos(st.ph * 0.8) * 0.12) * speed;
+          if (st.x < -maxX) { st.x = -maxX; st.vx = Math.abs(st.vx); }
+          if (st.x >  maxX) { st.x =  maxX; st.vx = -Math.abs(st.vx); }
+          if (st.y < -maxY) { st.y = -maxY; st.vy = Math.abs(st.vy); }
+          if (st.y >  maxY) { st.y =  maxY; st.vy = -Math.abs(st.vy); }
+          for (var j = i + 1; j < clusterEls.length; j++) {
+            var o = driftState[j];
+            var dx = o.x - st.x, dy = o.y - st.y;
+            var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            if (dist < 220) {
+              var push = (220 - dist) * 0.0025;
+              st.x -= (dx / dist) * push; st.y -= (dy / dist) * push;
+              o.x  += (dx / dist) * push; o.y  += (dy / dist) * push;
+            }
+          }
+          clusterEls[i].style.transform = "translate3d(" + st.x.toFixed(1) + "px," + st.y.toFixed(1) + "px,0)";
+        }
+      }
+      if (!driftReduced) requestAnimationFrame(tickNebulaDrift);
+    })();
+
+    document.addEventListener("click", function (ev) {
+      if (!activeCluster) return;
+      if (ev.target && ev.target.closest && ev.target.closest(".cluster")) return;
+      setActiveCluster(null);
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && activeCluster) setActiveCluster(null);
+    });
+    window.addEventListener("resize", function () {
+      if (activeCluster) {
+        layoutClusterSats(activeCluster);
+        positionActiveClusters();
+      }
+    });
+    var langBtnEl = $("#langBtn");
+    if (langBtnEl) langBtnEl.addEventListener("click", function () { setTimeout(refreshClusters, 0); });
+    refreshClusters();
+  }
+
+  /* 星空画布：闪烁星点 + 偶发装饰流星 */
+  (function initUvStars() {
+    var cv = $("#uvStars");
+    if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext("2d");
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var W = 0, H = 0, stars = [], meteors = [];
+
+    function resize() {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      cv.width = W * dpr;
+      cv.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stars = [];
+      var count = Math.min(130, Math.max(60, Math.round((W * H) / 11500)));
+      for (var i = 0; i < count; i++) {
+        stars.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 0.55 + Math.random() * 1.35,
+          a: 0.22 + Math.random() * 0.62,
+          ph: Math.random() * Math.PI * 2,
+          sp: 0.008 + Math.random() * 0.018,
+          par: 0.03 + Math.random() * 0.09
+        });
+      }
+    }
+
+    function spawnMeteor() {
+      if (meteors.length >= 2) return;
+      meteors.push({
+        x: W * (0.25 + Math.random() * 0.72),
+        y: H * (0.04 + Math.random() * 0.35),
+        vx: -(7 + Math.random() * 4.5),
+        vy: 2.2 + Math.random() * 1.8,
+        len: 75 + Math.random() * 65,
+        life: 1,
+        decay: 0.016 + Math.random() * 0.01
+      });
+    }
+
+    var frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      var light = document.documentElement.getAttribute("data-theme") === "light";
+      var sy = window.scrollY || 0;
+      var starRgb = light ? "115, 92, 62" : "238, 240, 255";
+
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        s.ph += s.sp;
+        var y = (s.y - sy * s.par) % H;
+        if (y < 0) y += H;
+        var alpha = s.a * (0.55 + 0.45 * Math.sin(s.ph)) * (light ? 0.36 : 1);
+        ctx.fillStyle = "rgba(" + starRgb + "," + alpha.toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(s.x, y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!reduced) {
+        frame++;
+        if (frame % 260 === 0 && Math.random() < 0.75) spawnMeteor();
+        for (var j = meteors.length - 1; j >= 0; j--) {
+          var m = meteors[j];
+          m.x += m.vx;
+          m.y += m.vy;
+          m.life -= m.decay;
+          if (m.life <= 0) { meteors.splice(j, 1); continue; }
+          var tx = m.x - m.vx * (m.len / 10);
+          var ty = m.y - m.vy * (m.len / 10);
+          var grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
+          var mRgb = light ? "150, 114, 58" : "220, 232, 255";
+          grad.addColorStop(0, "rgba(" + mRgb + "," + (m.life * (light ? 0.45 : 0.85)).toFixed(3) + ")");
+          grad.addColorStop(1, "rgba(" + mRgb + ",0)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+        }
+        requestAnimationFrame(draw);
+      }
+    }
+
+    resize();
+    draw();
+    window.addEventListener("resize", resize);
+  })();
+
   /* 首帧内联脚本已经按 localStorage 改过 <html lang>，这里把文案补齐 */
   applyLang(document.documentElement.lang === "en" ? "en" : "zh");
+  refreshClusters();
 
   /* ---------------------------------------------------------
      验收用接口（供 _tools/probe_engine_route.js 使用）

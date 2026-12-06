@@ -41,8 +41,6 @@
          避免深/浅切换、中英切换、以及 gis 入口出现时闪一下。 -->
     <script>
       try {
-        var _t = localStorage.getItem("uvTheme");
-        if (_t === "light") document.documentElement.setAttribute("data-theme", "light");
         var _l = localStorage.getItem("uvLang");
         if (_l === "en") document.documentElement.setAttribute("lang", "en");
 
@@ -62,7 +60,7 @@
     <link rel="preload" href="fonts/qx-serif-semibold-uv.woff2" as="font" type="font/woff2" crossorigin />
     <!-- 自托管字体声明 -->
     <link rel="stylesheet" href="css/fonts.css?v=4847ec21c6" />
-    <link rel="stylesheet" href="css/style.css?v=dcd69d3ac9" />
+    <link rel="stylesheet" href="css/style.css?v=a607714ce4" />
     <!-- 站点图标（2026-10-07）：源图是一张光圈/快门线稿。
          ⚠️ 图标**自带深色圆角底**（站点暖黑 #0f0f0f）+ 暖白线稿 ——
             不能做「透明底 + 深色线」，否则浏览器深色主题的标签栏上会看不见
@@ -89,10 +87,13 @@
             带了会被算进 iconCount 并可能触发「塌成 0 尺寸」的假红。
          z-index 0：在 body 背景之上、main/.tools（>=1）之下。 -->
     <div class="scene" id="scene" aria-hidden="true" data-daypart="night" hidden>
-      <div class="scene-sky"></div>
-      <div class="scene-stars"></div>
-      <div class="scene-glow"></div>
-      <div class="scene-clouds"></div>
+      <div class="scene-nebula">
+        <span class="nebula-orb o1"></span>
+        <span class="nebula-orb o2"></span>
+        <span class="nebula-orb o3"></span>
+        <span class="nebula-orb o4"></span>
+      </div>
+      <canvas class="uv-stars" id="uvStars"></canvas>
     </div>
 
     <!-- 顶部控件区（2026-10-08 补地标语义）：此前页面只有 main 与 footer，
@@ -100,58 +101,50 @@
          .tools 是 position:fixed，相对视口定位，这层 header 自身高度为 0。
          ⚠️ 不要给这层容器加 transform / filter / will-change / contain ——
             任何一条都会让它成为 fixed 子元素的包含块，顶部控件会立刻跑位。 -->
-    <header>
-      <!-- 顶部两侧控件：左上「关于」，右上语言 + 明暗。
-           两侧对称，中间留白给时钟。 -->
-      <div class="tools tools-left">
-        <button type="button" class="tool-btn" id="aboutBtn" aria-haspopup="dialog"
-                aria-controls="aboutModal" aria-label="关于本站 / About">
-          <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v6"/><circle class="dot" cx="12" cy="7.6" r="1.15"/></svg></i>
-          <span data-zh="关于" data-en="About">关于</span>
-        </button>
+    <header class="hud-bar">
+      <!-- 左上角横条：时间 · 日期 · 地区天气 -->
+      <div class="hud-left">
+        <div class="clock hud-clock">
+          <span class="clock-time" id="clockTime">--:--</span>
+          <span class="hud-sep" aria-hidden="true">·</span>
+          <span class="clock-date">
+            <i class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+            </i>
+            <span id="clockDate"></span>
+          </span>
+          <span class="weather" id="weather" hidden>
+            <span class="hud-sep" aria-hidden="true">·</span>
+            <i class="ico weather-ico" id="weatherIco" aria-hidden="true"></i>
+            <span class="weather-temp" id="weatherTemp"></span>
+            <span class="weather-city" id="weatherCity"></span>
+          </span>
+        </div>
       </div>
-      <div class="tools tools-right">
-        <a class="tool-btn" href="https://github.com/QIXIANG-258" target="_blank" rel="noopener" aria-label="Github" title="Github">
-          <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(1.0000 1.2286) scale(0.086275)" fill="none" stroke="currentColor" stroke-width="17.386" stroke-linecap="round" stroke-linejoin="round"><path d="M127.505 0C57.095 0 0 57.085 0 127.505c0 56.336 36.534 104.13 87.196 120.99 6.372 1.18 8.712-2.766 8.712-6.134 0-3.04-.119-13.085-.173-23.739-35.473 7.713-42.958-15.044-42.958-15.044-5.8-14.738-14.157-18.656-14.157-18.656-11.568-7.914.872-7.752.872-7.752 12.804.9 19.546 13.14 19.546 13.14 11.372 19.493 29.828 13.857 37.104 10.6 1.144-8.242 4.449-13.866 8.095-17.05-28.32-3.225-58.092-14.158-58.092-63.014 0-13.92 4.981-25.295 13.138-34.224-1.324-3.212-5.688-16.18 1.235-33.743 0 0 10.707-3.427 35.073 13.07 10.17-2.826 21.078-4.242 31.914-4.29 10.836.048 21.752 1.464 31.942 4.29 24.337-16.497 35.029-13.07 35.029-13.07 6.94 17.563 2.574 30.531 1.25 33.743 8.175 8.929 13.122 20.303 13.122 34.224 0 48.972-29.828 59.756-58.22 62.912 4.573 3.957 8.648 11.717 8.648 23.612 0 17.06-.148 30.791-.148 34.991 0 3.393 2.295 7.369 8.759 6.117 50.634-16.879 87.122-64.656 87.122-120.973C255.009 57.085 197.922 0 127.505 0"/></g></svg></i>
-        </a>
-        <button type="button" class="tool-btn" id="langBtn" aria-label="切换语言 / Switch language">EN</button>
-        <button type="button" class="tool-btn" id="themeBtn" aria-label="切换明暗主题 / Toggle theme">◐</button>
 
-        <!-- 设置（2026-10-14 作者要求新增）：里面目前只有一项「神秘码」。
-             ⚠️ 图标刻意用**齿轮**而不是「三个点」：三点在 24px 下会被读成
-                「更多 / 溢出菜单」，而这里是设置面板。齿轮的线性画法与
-                站内其余图标同规格（fill:none + stroke:currentColor）。 -->
-        <button type="button" class="tool-btn" id="settingsBtn" aria-haspopup="dialog"
-                aria-controls="settingsModal" aria-label="设置 / Settings">
-          <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z"/></svg></i>
+      <!-- 右上角可抽拉工具抽屉：默认收起，点箭头拉出按钮 -->
+      <div class="tools-drawer" id="toolsDrawer">
+        <button type="button" class="tool-btn drawer-toggle" id="toolsToggle"
+                aria-expanded="false" aria-controls="toolsTray"
+                aria-label="展开工具栏 / Toggle toolbar" title="工具栏 / Tools">
+          <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></i>
         </button>
+        <div class="tools-tray" id="toolsTray">
+          <button type="button" class="tool-btn" id="aboutBtn" aria-haspopup="dialog"
+                  aria-controls="aboutModal" aria-label="关于本站 / About" title="关于 / About">
+            <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v6"/><circle class="dot" cx="12" cy="7.6" r="1.15"/></svg></i>
+          </button>
+          <a class="tool-btn" href="https://github.com/QIXIANG-258" target="_blank" rel="noopener" aria-label="Github" title="Github">
+            <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(1.0000 1.2286) scale(0.086275)" fill="none" stroke="currentColor" stroke-width="17.386" stroke-linecap="round" stroke-linejoin="round"><path d="M127.505 0C57.095 0 0 57.085 0 127.505c0 56.336 36.534 104.13 87.196 120.99 6.372 1.18 8.712-2.766 8.712-6.134 0-3.04-.119-13.085-.173-23.739-35.473 7.713-42.958-15.044-42.958-15.044-5.8-14.738-14.157-18.656-14.157-18.656-11.568-7.914.872-7.752.872-7.752 12.804.9 19.546 13.14 19.546 13.14 11.372 19.493 29.828 13.857 37.104 10.6 1.144-8.242 4.449-13.866 8.095-17.05-28.32-3.225-58.092-14.158-58.092-63.014 0-13.92 4.981-25.295 13.138-34.224-1.324-3.212-5.688-16.18 1.235-33.743 0 0 10.707-3.427 35.073 13.07 10.17-2.826 21.078-4.242 31.914-4.29 10.836.048 21.752 1.464 31.942 4.29 24.337-16.497 35.029-13.07 35.029-13.07 6.94 17.563 2.574 30.531 1.25 33.743 8.175 8.929 13.122 20.303 13.122 34.224 0 48.972-29.828 59.756-58.22 62.912 4.573 3.957 8.648 11.717 8.648 23.612 0 17.06-.148 30.791-.148 34.991 0 3.393 2.295 7.369 8.759 6.117 50.634-16.879 87.122-64.656 87.122-120.973C255.009 57.085 197.922 0 127.505 0"/></g></svg></i>
+          </a>
+          <button type="button" class="tool-btn" id="langBtn" aria-label="切换语言 / Switch language">EN</button>
+          <button type="button" class="tool-btn" id="settingsBtn" aria-haspopup="dialog"
+                  aria-controls="settingsModal" aria-label="设置 / Settings">
+            <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z"/></svg></i>
+          </button>
+        </div>
       </div>
     </header>
-
-    <div class="clock">
-      <div class="clock-time" id="clockTime">--:--</div>
-      <div class="clock-date">
-        <i class="ico" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-        </i>
-        <span id="clockDate"></span>
-      </div>
-
-      <!-- 天气（Open-Meteo；访客定位优先，失败落到成都）。
-           ★ 2026-10-08 从「站点」卡片内**移到这里**：
-             作者反馈放在卡片里与站点列表不和谐 —— 那栏里其它项都是**可点的站**，
-             它是唯一不可点的环境信息，混在一起确实是异类。
-             放在时钟下方后与日期同属「此刻的环境」，语义连贯；
-             而且这里是居中流式布局，不需要边框/分隔线去"挂靠"。
-           ⚠️ 位置候选里也考虑过左上角，实测**手机放不下**：
-             390px 视口下「关于」右缘到右上控件左缘只剩 112px，
-             而天气自然宽 303px（图标 18 + 温度 + 城市 67）。故落在此处。 -->
-      <div class="weather" id="weather" hidden>
-        <i class="ico weather-ico" id="weatherIco" aria-hidden="true"></i>
-        <span class="weather-temp" id="weatherTemp"></span>
-        <span class="weather-city" id="weatherCity"></span>
-      </div>
-    </div>
 
     <div class="search">
       <input
@@ -271,14 +264,23 @@
            所以 CSS 的 .container / .social-container 与探针的选择器全部照旧命中。
            用 aria-labelledby 指向自己的 H2（「站点 / Sites」）：标签跟着语言切换，
            写死 aria-label 反而不会翻。 -->
-      <div class="boards">
-      <nav class="container social-container" aria-labelledby="sitesTitle">
-        <h2 id="sitesTitle">
-          <i class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.5 2.4 3.8 5.4 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.4-3.8-8.5S9.5 5.9 12 3.5z"/></svg>
-          </i>
-          <span data-zh="站点" data-en="Sites">站点</span>
-        </h2>
+      <div class="cosmos" id="cosmos">
+        <div class="boards" id="boards">
+      <nav class="container social-container cluster" id="clusterSites" data-cluster="sites" aria-labelledby="sitesTitle">
+        <button type="button" class="cluster-core" aria-expanded="false" aria-controls="satSites">
+          <span class="neb-cloud c1" aria-hidden="true"></span>
+          <span class="neb-cloud c2" aria-hidden="true"></span>
+          <span class="neb-cloud c3" aria-hidden="true"></span>
+          <span class="cluster-dots" aria-hidden="true"></span>
+          <h2 id="sitesTitle">
+            <i class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.5 2.4 3.8 5.4 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.4-3.8-8.5S9.5 5.9 12 3.5z"/></svg>
+            </i>
+            <span data-zh="站点" data-en="Sites">站点</span>
+          </h2>
+          <span class="cluster-count" data-count-for="sites"></span>
+        </button>
+        <div class="sat-field" id="satSites">
         <a href="https://blog.qxtime.dev/">
           <i class="ico" aria-hidden="true">
             <svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/></svg>
@@ -293,8 +295,6 @@
           <span data-zh="器材筛选库" data-en="Gear Index">器材筛选库</span>
           <span class="hint">gear.qxtime.dev</span>
         </a>
-        <!-- 2048 小游戏（2026-10-07 上线）：
-             图标是 2×2 的方块格 —— 与另外两条同为线性描边，不填色。 -->
         <a href="https://2048.qxtime.dev/">
           <i class="ico" aria-hidden="true">
             <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>
@@ -302,18 +302,6 @@
           <span data-zh="2048 小游戏" data-en="2048 Game">2048 小游戏</span>
           <span class="hint">2048.qxtime.dev</span>
         </a>
-
-        <!-- GIS（2026-10-14）：**默认隐藏**，在设置里输入神秘码才出现。
-             见 app.js 的站点解锁逻辑与 <head> 的首帧内联脚本。
-             ⚠️ 藏法就是标准的 `hidden` 属性 —— 连占位都不要（作者要的是
-                「对外人完全不显现」）。CSS 里因此必须有一条
-                .container a[hidden]{display:none}：.container a 是
-                display:flex，只靠 UA 样式表的 [hidden]{display:none}
-                会被**同一条规则里的 display:flex 盖掉**，于是「隐藏」
-                实际不生效 —— 这个坑在本项目里已经踩过三次
-                （.scene / .weather / .modal 各自补了一条 [hidden]）。
-             ⚠️ 图标沿用「分层叠片」的线性画法表示地图图层，与站内其余
-                图标同规格（fill:none + stroke:currentColor），不填色。 -->
         <a href="https://gis.qxtime.dev/" id="gisEntry" hidden>
           <i class="ico" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M12 3.2L20.5 7.6l-8.5 4.4-8.5-4.4z"/><path d="M20.5 12L12 16.4 3.5 12"/><path d="M20.5 16.4L12 20.8l-8.5-4.4"/></svg>
@@ -321,20 +309,24 @@
           <span data-zh="GIS 学习指南" data-en="GIS Study Guide">GIS 学习指南</span>
           <span class="hint">gis.qxtime.dev</span>
         </a>
+        </div>
       </nav>
 
-      <!-- 外站（2026-10-08 作者要求新增）——
-           与上面的「站点」**并列**成第二个板块：那个是「我的站」，这个是「我常去的外站」。
-           复用 .container 的版式（同一套卡片语言），但另给 .ext-container 类便于单独调。
-           ⚠️ 外链一律 target="_blank" + rel="noopener"（跨站跳转要防止 window.opener 被利用）。
-           ⚠️ 站名用各家**官方名称**，不翻译（作者 2026-10-08 明确）。 -->
-      <nav class="container social-container ext-container" aria-labelledby="extTitle">
-        <h2 id="extTitle">
-          <i class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M14 4.5h5.5V10"/><path d="M19.5 4.5L11 13"/><path d="M18 14.5v4a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 014 18.5v-11A1.5 1.5 0 015.5 6h4"/></svg>
-          </i>
-          <span data-zh="外站" data-en="Elsewhere">外站</span>
-        </h2>
+      <nav class="container social-container ext-container cluster" id="clusterExt" data-cluster="ext" aria-labelledby="extTitle">
+        <button type="button" class="cluster-core" aria-expanded="false" aria-controls="satExt">
+          <span class="neb-cloud c1" aria-hidden="true"></span>
+          <span class="neb-cloud c2" aria-hidden="true"></span>
+          <span class="neb-cloud c3" aria-hidden="true"></span>
+          <span class="cluster-dots" aria-hidden="true"></span>
+          <h2 id="extTitle">
+            <i class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M14 4.5h5.5V10"/><path d="M19.5 4.5L11 13"/><path d="M18 14.5v4a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 014 18.5v-11A1.5 1.5 0 015.5 6h4"/></svg>
+            </i>
+            <span data-zh="外站" data-en="Elsewhere">外站</span>
+          </h2>
+          <span class="cluster-count" data-count-for="ext"></span>
+        </button>
+        <div class="sat-field" id="satExt">
         <a href="https://worldvectorlogo.com/" target="_blank" rel="noopener">
           <i class="ico" aria-hidden="true">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17"/><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -363,9 +355,6 @@
           <span>SearchGal</span>
           <span class="hint" data-zh="Galgame 聚合搜索" data-en="Galgame search engine">Galgame 聚合搜索</span>
         </a>
-        <!-- 2026-10-12 作者要求新增三条。图标一律沿用 .ico svg 的规格
-             （fill:none + stroke:currentColor + stroke-width:1.5 + round），
-             与家族其余图标同为线性描边、不填色。 -->
         <a href="https://anitabi.cn/map" target="_blank" rel="noopener">
           <i class="ico" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M9 4.5L3.5 6.8v12.7L9 17.2l6 2.3 5.5-2.3V4.5L15 6.8z"/><path d="M9 4.5v12.7M15 6.8v12.7"/></svg>
@@ -387,28 +376,24 @@
           <span>acg.rip</span>
           <span class="hint" data-zh="动画磁力资源" data-en="Anime magnet links">动画磁力资源</span>
         </a>
+        </div>
       </nav>
 
-      <!-- Git 项目（2026-10-08 作者要求新增）——
-           与「站点」「外站」并列成第三块：这块是「我开源的东西」。
-           与另两块的区别：
-             · 站点 = 我自己的域名下的站（站群成员）
-             · 外站 = 别人的站，我常去
-             · 本项目 = 我账号下的 **public** 开源仓库
-           ⚠️ 只放 **public** 的。private 仓库不能上导航 —— 点进去是 404 或登录墙。
-           ⚠️ 本块**也**用 .social-container（复用版式）但又加了 .git-container，
-              所以探针里「站点卡片内链接都指向本站群」那条必须排除它 ——
-              详见构建期的取样说明。
-           ⚠️ 外链一律 target="_blank" + rel="noopener"。
-           ⚠️ 目前两项都**没有线上 demo**（实测 homepage 未设置、has_pages=false），
-              所以指向仓库本身；以后作者部署了 demo，再改 href 并把 hint 写成域名。 -->
-      <nav class="container social-container git-container" aria-labelledby="gitTitle">
-        <h2 id="gitTitle">
-          <i class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7"/><path d="M8.5 6h4a3 3 0 013 3v.5"/><path d="M8.5 18h4a3 3 0 003-3v-.5"/></svg>
-          </i>
-          <span data-zh="Git 项目" data-en="Git Projects">Git 项目</span>
-        </h2>
+      <nav class="container social-container git-container cluster" id="clusterGit" data-cluster="git" aria-labelledby="gitTitle">
+        <button type="button" class="cluster-core" aria-expanded="false" aria-controls="satGit">
+          <span class="neb-cloud c1" aria-hidden="true"></span>
+          <span class="neb-cloud c2" aria-hidden="true"></span>
+          <span class="neb-cloud c3" aria-hidden="true"></span>
+          <span class="cluster-dots" aria-hidden="true"></span>
+          <h2 id="gitTitle">
+            <i class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7"/><path d="M8.5 6h4a3 3 0 013 3v.5"/><path d="M8.5 18h4a3 3 0 003-3v-.5"/></svg>
+            </i>
+            <span data-zh="Git 项目" data-en="Git Projects">Git 项目</span>
+          </h2>
+          <span class="cluster-count" data-count-for="git"></span>
+        </button>
+        <div class="sat-field" id="satGit">
         <a href="https://github.com/QIXIANG-258/cleanplate" target="_blank" rel="noopener">
           <i class="ico" aria-hidden="true">
             <svg viewBox="0 0 24 24"><path d="M4 6.5l2.5-2.5 13 13-2.5 2.5z"/><path d="M3.5 20.5l3.5-1-2.5-2.5z"/><path d="M13.5 8.5l2 2"/></svg>
@@ -423,31 +408,46 @@
           <span>color-your-day</span>
           <span class="hint" data-zh="每日颜色小组件" data-en="Color of the day widget">每日颜色小组件</span>
         </a>
+        </div>
       </nav>
+        </div>
+        <p class="cosmos-tip" id="cosmosTip" data-zh="点击任意星团展开卫星" data-en="Click a star cluster to unfold its satellites">点击任意星团展开卫星</p>
       </div>
+
+      <a class="scroll-cue" href="#contactSky" aria-label="向下查看联系方式 / Scroll to contact">
+        <span data-zh="流星联络" data-en="Contact Meteors">流星联络</span>
+        <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></i>
+      </a>
     </main>
 
-    <!-- 页脚：落款 + 联系方式，**融为一体**（无分割线、无说明文字）。
-         联系方式用 blog 的图标（同源），只留 QQ 与 Gmail。
-         Github 移到右上角工具条（2026-10-07 第二轮）。 -->
-    <footer class="foot">
-      <div class="foot-top">
+    <!-- 第二屏：深空流星联系方式 -->
+    <footer class="foot meteor-sky" id="contactSky">
+      <div class="meteor-head-copy">
         <span class="foot-name">universe</span>
         <span class="foot-note" data-zh="憩想 · 个人站群总入口" data-en="Qi Xiang · entry to my sites">憩想 · 个人站群总入口</span>
       </div>
 
-      <div class="foot-contact">
-        <!-- QQ：点击复制号码 -->
-        <button type="button" class="contact-btn" data-copy="2088801789" title="QQ · 点击复制" aria-label="QQ 2088801789（点击复制）">
-          <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M11.7 1L12.79 1.02L13.87 1.21L14.91 1.59L15.92 2.19L16.88 3.09L17.64 4.13L18.09 5.02L18.53 6.28L18.71 7.11L18.87 8.18L18.94 9.42L18.91 10.27L19.85 12.61L20.74 15.17L21.18 17.14L21.25 17.77L21.25 18.56L21.18 18.91L21.08 19.08L20.76 18.95L20.09 18.21L19.14 16.85L19 17.93L18.56 19.13L18.24 19.7L17.83 20.27L17.42 20.74L16.95 21.19L17.98 21.58L18.49 21.87L18.84 22.23L18.9 22.58L18.82 22.7L18.61 22.8L17.47 22.97L14.75 23L12 22.85L10.23 22.97L7.29 23L6.11 22.94L5.39 22.81L5.17 22.71L5.06 22.51L5.1 22.29L5.29 22.02L5.99 21.59L7.08 21.19L6.17 20.2L5.5 19.13L5.09 18.05L4.97 17.42L4.92 16.85L4.01 18.15L3.39 18.85L3.14 19.04L2.98 19.08L2.91 19.03L2.81 18.81L2.75 18.4L2.75 17.74L3 16.15L3.39 14.76L3.82 13.5L5.15 10.21L5.15 8.69L5.31 7.26L5.66 5.84L6.13 4.67L6.58 3.88L7.09 3.18L7.63 2.6L8.36 2.03L9.15 1.59L9.88 1.3L10.8 1.09L11.68 1Z"/></g></svg></i>
-          <span class="c-val">2088801789</span>
-        </button>
+      <div class="meteor-field foot-contact">
+        <div class="meteor-track m1">
+          <span class="meteor-tail" aria-hidden="true"></span>
+          <button type="button" class="contact-btn meteor-pill" data-copy="2088801789" title="QQ · 2088801789（点击复制）" aria-label="QQ 2088801789（点击复制）">
+            <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M11.7 1L12.79 1.02L13.87 1.21L14.91 1.59L15.92 2.19L16.88 3.09L17.64 4.13L18.09 5.02L18.53 6.28L18.71 7.11L18.87 8.18L18.94 9.42L18.91 10.27L19.85 12.61L20.74 15.17L21.18 17.14L21.25 17.77L21.25 18.56L21.18 18.91L21.08 19.08L20.76 18.95L20.09 18.21L19.14 16.85L19 17.93L18.56 19.13L18.24 19.7L17.83 20.27L17.42 20.74L16.95 21.19L17.98 21.58L18.49 21.87L18.84 22.23L18.9 22.58L18.82 22.7L18.61 22.8L17.47 22.97L14.75 23L12 22.85L10.23 22.97L7.29 23L6.11 22.94L5.39 22.81L5.17 22.71L5.06 22.51L5.1 22.29L5.29 22.02L5.99 21.59L7.08 21.19L6.17 20.2L5.5 19.13L5.09 18.05L4.97 17.42L4.92 16.85L4.01 18.15L3.39 18.85L3.14 19.04L2.98 19.08L2.91 19.03L2.81 18.81L2.75 18.4L2.75 17.74L3 16.15L3.39 14.76L3.82 13.5L5.15 10.21L5.15 8.69L5.31 7.26L5.66 5.84L6.13 4.67L6.58 3.88L7.09 3.18L7.63 2.6L8.36 2.03L9.15 1.59L9.88 1.3L10.8 1.09L11.68 1Z"/></g></svg></i>
+          </button>
+        </div>
 
-        <!-- Gmail -->
-        <a class="contact-a" href="mailto:suoqijiesuoxiang@gmail.com" title="Gmail">
-          <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(1.0000 1.2965) scale(0.042969)" fill="none" stroke="currentColor" stroke-width="34.909" stroke-linecap="round" stroke-linejoin="round"><path d="M0 117.182C0 74.04 49.25 49.4 83.782 75.291L116.364 99.727L256 204.455L395.636 99.727L428.218 75.291C462.75 49.4 512 74.04 512 117.182L512 413.909C512 433.196 496.378 448.818 477.091 448.818L395.636 448.818L395.636 251L256 355.727L116.364 251L116.364 448.818L34.909 448.818C15.622 448.818 0 433.197 0 413.91Z"/></g></svg></i>
-          <span class="c-val long">suoqijiesuoxiang@gmail.com</span>
-        </a>
+        <div class="meteor-track m2">
+          <span class="meteor-tail" aria-hidden="true"></span>
+          <a class="contact-a meteor-pill" href="mailto:suoqijiesuoxiang@gmail.com" title="Gmail · suoqijiesuoxiang@gmail.com" aria-label="Gmail suoqijiesuoxiang@gmail.com">
+            <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(1.0000 1.2965) scale(0.042969)" fill="none" stroke="currentColor" stroke-width="34.909" stroke-linecap="round" stroke-linejoin="round"><path d="M0 117.182C0 74.04 49.25 49.4 83.782 75.291L116.364 99.727L256 204.455L395.636 99.727L428.218 75.291C462.75 49.4 512 74.04 512 117.182L512 413.909C512 433.196 496.378 448.818 477.091 448.818L395.636 448.818L395.636 251L256 355.727L116.364 251L116.364 448.818L34.909 448.818C15.622 448.818 0 433.197 0 413.91Z"/></g></svg></i>
+          </a>
+        </div>
+
+        <div class="meteor-track m3">
+          <span class="meteor-tail" aria-hidden="true"></span>
+          <a class="contact-a meteor-pill" href="https://github.com/QIXIANG-258" target="_blank" rel="noopener" title="GitHub · QIXIANG-258" aria-label="GitHub QIXIANG-258">
+            <i class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><g transform="translate(1.0000 1.2286) scale(0.086275)" fill="none" stroke="currentColor" stroke-width="17.386" stroke-linecap="round" stroke-linejoin="round"><path d="M127.505 0C57.095 0 0 57.085 0 127.505c0 56.336 36.534 104.13 87.196 120.99 6.372 1.18 8.712-2.766 8.712-6.134 0-3.04-.119-13.085-.173-23.739-35.473 7.713-42.958-15.044-42.958-15.044-5.8-14.738-14.157-18.656-14.157-18.656-11.568-7.914.872-7.752.872-7.752 12.804.9 19.546 13.14 19.546 13.14 11.372 19.493 29.828 13.857 37.104 10.6 1.144-8.242 4.449-13.866 8.095-17.05-28.32-3.225-58.092-14.158-58.092-63.014 0-13.92 4.981-25.295 13.138-34.224-1.324-3.212-5.688-16.18 1.235-33.743 0 0 10.707-3.427 35.073 13.07 10.17-2.826 21.078-4.242 31.914-4.29 10.836.048 21.752 1.464 31.942 4.29 24.337-16.497 35.029-13.07 35.029-13.07 6.94 17.563 2.574 30.531 1.25 33.743 8.175 8.929 13.122 20.303 13.122 34.224 0 48.972-29.828 59.756-58.22 62.912 4.573 3.957 8.648 11.717 8.648 23.612 0 17.06-.148 30.791-.148 34.991 0 3.393 2.295 7.369 8.759 6.117 50.634-16.879 87.122-64.656 87.122-120.973C255.009 57.085 197.922 0 127.505 0"/></g></svg></i>
+          </a>
+        </div>
       </div>
     </footer>
 
@@ -479,6 +479,6 @@
       <span class="visits-today" id="visits-today"></span>
     </div>
 
-    <script src="js/app.js?v=18a8e086bd"></script>
+    <script src="js/app.js?v=400814260a"></script>
   </body>
 </html>
