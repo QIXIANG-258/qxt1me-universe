@@ -1159,33 +1159,24 @@ html[data-theme="light"] .scene[data-daypart="dusk"] ~ * .clock-date i {
    但又不能去调 --veil-bottom —— 那会把每个视口底部 20% 的天空都压掉，
    对以天空为主体的页面是明显视觉损失。
    故给页脚自己一层作用域内渐晕：只影响页脚这一块，天空保持原样。 */
+/* 页脚：半透明毛玻璃浮盒，既不切断底部天空，又在各时段背景上保持清晰可读 */
 .foot {
-  max-width: var(--max);
-  margin: 5em auto 0;
-  padding: 1.6em var(--pad) 3.4em;
-  border-top: 1px solid rgba(var(--line-rgb), .07);
+  width: min(calc(var(--max) - var(--pad) * 2), calc(100% - var(--pad) * 2));
+  margin: 4.5em auto 2.6em;
+  padding: 1.5em 1.8em;
+  border: 1px solid rgba(var(--line-rgb), .10);
+  border-radius: 16px;
+  background: rgba(var(--bg-2-rgb), .36);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   position: relative;
   z-index: 2;
 }
 
-/* 页脚自身渐晕：顶部透明（不切断天空、接得上上方内容），
-   到第 20% 处已足够暗（桌面端 .foot-note 在 20% 位置，矮视口在 32%），
-   之后维持到页脚底。z-index:-1 落在 .foot 自己的层叠上下文里，
-   仍画在 fixed 天空之上、文字之下。 */
-.foot::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(to bottom,
-    rgba(0, 0, 0, 0) 0,
-    rgba(0, 0, 0, .78) 20%,
-    rgba(0, 0, 0, .82) 100%);
+html[data-theme="light"] .foot {
+  background: rgba(var(--bg-2-rgb), .52);
+  border-color: rgba(var(--line-rgb), .12);
 }
-
-/* 浅色主题不需要（天空本来就是浅的，压暗反而脏） */
-html[data-theme="light"] .foot::before { background: none; }
 
 .foot-top {
   display: flex;
