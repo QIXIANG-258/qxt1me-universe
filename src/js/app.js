@@ -551,7 +551,82 @@
       storm: '<path d="M7 15.5h9.5a3.6 3.6 0 0 0 .3-7.2A5.2 5.2 0 0 0 7 7.4a4 4 0 0 0 0 8.1z"/><path d="M13 17.5l-2 4h3l-2 4"/>'
     };
 
-    function renderWeather(temp, code, city, cityEn, unknown) {
+    var weatherPop = $("#weatherPop");
+    var wpCity = $("#wpCity");
+    var wpList = $("#wpList");
+
+    function formatDayLabel(iso, idx, isEn) {
+      if (idx === 0) return isEn ? "Today" : "今天";
+      if (idx === 1) return isEn ? "Tom" : "明天";
+      var p = iso.split("-");
+      var dt = new Date(+p[0], +p[1] - 1, +p[2]);
+      var wd = dt.getDay();
+      var zh = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+      var en = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      return isEn ? en[wd] : zh[wd];
+    }
+
+    function renderForecast(daily, cityName, isEn) {
+      if (!wpList) return;
+      if (wpCity) wpCity.textContent = cityName;
+      if (!daily || !daily.time || !daily.time.length) {
+        wpList.innerHTML = "";
+        return;
+      }
+      var mins = daily.temperature_2m_min || [];
+      var maxs = daily.temperature_2m_max || [];
+      var codes = daily.weather_code || [];
+      var pops = daily.precipitation_probability_max || [];
+      var gMin = Math.min.apply(null, mins);
+      var gMax = Math.max.apply(null, maxs);
+      var span = Math.max(1, gMax - gMin);
+
+      var rows = [];
+      for (var i = 0; i < daily.time.length; i++) {
+        var lo = Math.round(mins[i]);
+        var hi = Math.round(maxs[i]);
+        var w = wmoInfo(codes[i]);
+        var pop = pops[i] >= 20 ? (Math.round(pops[i]) + "%") : "";
+        var leftPct = ((mins[i] - gMin) / span) * 100;
+        var widthPct = Math.max(10, ((maxs[i] - mins[i]) / span) * 100);
+        rows.push(
+          '<div class="wp-row' + (i === 0 ? " is-today" : "") + '">' +
+            '<span class="wp-day">' + formatDayLabel(daily.time[i], i, isEn) + '</span>' +
+            '<span class="wp-ico" title="' + (isEn ? w[2] : w[1]) + '"><svg viewBox="0 0 24 24">' + (WICONS[w[0]] || WICONS.cloud) + '</svg></span>' +
+            '<span class="wp-pop">' + pop + '</span>' +
+            '<span class="wp-lo">' + lo + '°</span>' +
+            '<span class="wp-bar"><span class="wp-bar-fill" style="left:' + leftPct.toFixed(1) + '%;width:' + widthPct.toFixed(1) + '%"></span></span>' +
+            '<span class="wp-hi">' + hi + '°</span>' +
+          '</div>'
+        );
+      }
+      wpList.innerHTML = rows.join("");
+    }
+
+    if (weatherPop) {
+      var closeWeatherPop = function () {
+        if (weatherPop.hidden) return;
+        weatherPop.hidden = true;
+        weatherBox.setAttribute("aria-expanded", "false");
+      };
+      weatherBox.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        if (!lastWeather || !lastWeather.daily) return;
+        var open = weatherPop.hidden;
+        weatherPop.hidden = !open;
+        weatherBox.setAttribute("aria-expanded", String(open));
+      });
+      document.addEventListener("click", function (ev) {
+        if (!weatherPop.hidden && !weatherPop.contains(ev.target) && !weatherBox.contains(ev.target)) {
+          closeWeatherPop();
+        }
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && !weatherPop.hidden) closeWeatherPop();
+      });
+    }
+
+    function renderWeather(temp, code, city, cityEn, unknown, daily) {
       var info = wmoInfo(code);
       var shape = info[0];
       var isEn = document.documentElement.lang === "en";
@@ -559,20 +634,18 @@
       var cityName = isEn ? (cityEn || city) : city;
 
       /* 记下来，切语言时能原样重渲染（否则城市名会一直停在旧语言） */
-      lastWeather = { temp: temp, code: code, city: city, cityEn: cityEn, unknown: !!unknown };
+      lastWeather = { temp: temp, code: code, city: city, cityEn: cityEn, unknown: !!unknown, daily: daily || null };
 
       var ico = $("#weatherIco");
       var tmp = $("#weatherTemp");
       var cty = $("#weatherCity");
 
       if (ico) ico.innerHTML = '<svg viewBox="0 0 24 24">' + (WICONS[shape] || WICONS.cloud) + "</svg>";
-      /* 温度未知时留空，**不编造一个数字** —— 但天气词照作者要求按晴天走。
-         （编造温度比留空更糟：那是在给用户一个假数据。） */
       if (tmp) tmp.textContent = unknown ? "" : Math.round(temp) + "°";
       if (cty) cty.textContent = cityName + " · " + label;
+      renderForecast(daily, cityName, isEn);
 
       weatherBox.hidden = false;
-      /* 顺带把场景的天气也定下来（识别不到时 weatherKind 会返回 clear） */
       setSceneWeather(weatherKind(unknown ? -1 : code));
     }
 
@@ -580,29 +653,23 @@
     document.addEventListener("uv:lang", function () {
       if (lastWeather) {
         renderWeather(lastWeather.temp, lastWeather.code,
-                      lastWeather.city, lastWeather.cityEn);
+                      lastWeather.city, lastWeather.cityEn, lastWeather.unknown, lastWeather.daily);
       }
     });
 
     function fetchWeather(lat, lon, city, cityEn) {
-      /* current_weather=true 是 Open-Meteo 的当前天气开关；
-         timezone=auto 让返回的 time 是当地时间（这里不展示，但便于以后加）。 */
       var url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat +
-                "&longitude=" + lon + "&current_weather=true&timezone=auto";
+                "&longitude=" + lon +
+                "&current_weather=true&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=7&timezone=auto";
       fetch(url)
         .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)); })
         .then(function (d) {
           var cw = d && d.current_weather;
           if (!cw || typeof cw.temperature !== "number") throw new Error("no data");
-          renderWeather(cw.temperature, cw.weathercode, city, cityEn);
+          renderWeather(cw.temperature, cw.weathercode, city, cityEn, false, d.daily || null);
         })
         .catch(function () {
-          /* ⚠️ 2026-10-07 改：取不到天气时**不再隐藏整块** ——
-             按作者要求「识别不到天气默认按晴天」。
-             做法：用 code=0（晴）渲染天气图标与文字，温度留空
-             （不编造数字），并打上 unknown 标记供语言切换时保持。
-             场景那边也同步落到 clear。 */
-          renderWeather(null, 0, city, cityEn, true);
+          renderWeather(null, 0, city, cityEn, true, null);
         });
     }
 

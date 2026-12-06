@@ -1942,6 +1942,122 @@ html[data-theme="light"] body {
   white-space: nowrap;
 }
 .hud-clock .weather[hidden] { display: none; }
+.hud-clock button.weather {
+  border: 0;
+  padding: 2px 6px 2px 2px;
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  transition: color .2s ease, background .2s ease;
+}
+.hud-clock button.weather:hover,
+.hud-clock button.weather[aria-expanded="true"] {
+  color: rgb(var(--fg-rgb));
+  background: rgba(var(--fg-rgb), .08);
+}
+
+/* 未来 7 天星图天气浮层 */
+.hud-left { position: relative; }
+.weather-pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: 320px;
+  max-width: calc(100vw - 28px);
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(var(--line-rgb), .12);
+  background: rgba(10, 14, 28, .76);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .48), 0 0 32px rgba(var(--neb-b), .10);
+  color: rgb(var(--fg-rgb));
+  z-index: 50;
+}
+.weather-pop[hidden] { display: none; }
+.wp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(var(--line-rgb), .08);
+}
+.wp-city {
+  font-size: .92rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+.wp-sub {
+  font-size: .72rem;
+  letter-spacing: .10em;
+  color: rgba(var(--fg-rgb), .52);
+}
+.wp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wp-row {
+  display: grid;
+  grid-template-columns: 44px 22px 34px 28px 1fr 28px;
+  align-items: center;
+  gap: 8px;
+  font-size: .8rem;
+}
+.wp-day {
+  color: rgba(var(--fg-rgb), .86);
+  white-space: nowrap;
+}
+.wp-row.is-today .wp-day {
+  color: rgb(var(--neb-a));
+  font-weight: 600;
+}
+.wp-ico {
+  width: 17px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(var(--fg-rgb), .86);
+}
+.wp-ico svg {
+  width: 100%; height: 100%;
+  fill: none; stroke: currentColor; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.wp-pop {
+  font-size: .7rem;
+  color: rgba(var(--neb-b), .88);
+  text-align: right;
+  white-space: nowrap;
+}
+.wp-lo {
+  font-size: .76rem;
+  color: rgba(var(--fg-rgb), .52);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.wp-hi {
+  font-size: .78rem;
+  color: rgb(var(--fg-rgb));
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.wp-bar {
+  position: relative;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(var(--fg-rgb), .10);
+  overflow: hidden;
+}
+.wp-bar-fill {
+  position: absolute;
+  top: 0; bottom: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(var(--neb-b), .88), rgba(var(--neb-a), .95));
+}
 .hud-clock .clock-date .ico,
 .hud-clock .weather .ico {
   width: 14px; height: 14px;

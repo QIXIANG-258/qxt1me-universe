@@ -60,7 +60,7 @@
     <link rel="preload" href="fonts/qx-serif-semibold-uv.woff2" as="font" type="font/woff2" crossorigin />
     <!-- 自托管字体声明 -->
     <link rel="stylesheet" href="css/fonts.css?v=4847ec21c6" />
-    <link rel="stylesheet" href="css/style.css?v=a607714ce4" />
+    <link rel="stylesheet" href="css/style.css?v=f43ec627b2" />
     <!-- 站点图标（2026-10-07）：源图是一张光圈/快门线稿。
          ⚠️ 图标**自带深色圆角底**（站点暖黑 #0f0f0f）+ 暖白线稿 ——
             不能做「透明底 + 深色线」，否则浏览器深色主题的标签栏上会看不见
@@ -113,12 +113,19 @@
             </i>
             <span id="clockDate"></span>
           </span>
-          <span class="weather" id="weather" hidden>
+          <button type="button" class="weather" id="weather" hidden aria-expanded="false" aria-controls="weatherPop" title="查看未来 7 天天气 / 7-day forecast">
             <span class="hud-sep" aria-hidden="true">·</span>
             <i class="ico weather-ico" id="weatherIco" aria-hidden="true"></i>
             <span class="weather-temp" id="weatherTemp"></span>
             <span class="weather-city" id="weatherCity"></span>
-          </span>
+          </button>
+        </div>
+        <div class="weather-pop" id="weatherPop" role="dialog" aria-label="未来 7 天天气预报 / 7-day forecast" hidden>
+          <div class="wp-head">
+            <span class="wp-city" id="wpCity"></span>
+            <span class="wp-sub" data-zh="未来 7 日预报" data-en="7-Day Forecast">未来 7 日预报</span>
+          </div>
+          <div class="wp-list" id="wpList"></div>
         </div>
       </div>
 
@@ -479,6 +486,6 @@
       <span class="visits-today" id="visits-today"></span>
     </div>
 
-    <script src="js/app.js?v=400814260a"></script>
+    <script src="js/app.js?v=3639f73364"></script>
   </body>
 </html>
