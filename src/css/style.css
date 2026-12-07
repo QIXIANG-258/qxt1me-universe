@@ -2227,10 +2227,24 @@ main#main {
 .cosmos .boards {
   position: relative;
   width: 100%;
-  height: clamp(380px, 58vh, 540px);
+  height: clamp(460px, 64vh, 620px);
   margin: 0 auto;
   padding: 0;
   display: block;
+}
+/* 星云系引力星桥与微弱星轨（展开某颗星云时淡出） */
+.nebula-web {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+  transition: opacity .55s ease;
+}
+.cosmos.has-active .nebula-web {
+  opacity: 0;
 }
 
 /* 无形状星团容器（自由飘动定位由 JS 写 transform） */
@@ -2261,11 +2275,11 @@ main#main {
 .cosmos .cluster[data-cluster="ext"]   { --c-hue: var(--neb-b); }
 .cosmos .cluster[data-cluster="git"]   { --c-hue: var(--neb-c); }
 
-/* 无形状、无边框、超弥散的星云核 */
+/* 固定星云系核（放大版，带轻盈呼吸与悬停微绽） */
 .cluster-core {
   position: relative;
-  width: 240px;
-  height: 190px;
+  width: 280px;
+  height: 240px;
   border: 0;
   border-radius: 50%;
   background: transparent;
@@ -2280,7 +2294,7 @@ main#main {
   transition: transform .55s cubic-bezier(.22, 1, .36, 1);
 }
 .cluster-core:hover {
-  transform: scale(1.09);
+  transform: scale(1.06);
 }
 .cluster-core:focus-visible {
   outline: 1px dashed rgba(var(--c-hue), .85);
@@ -2295,51 +2309,44 @@ main#main {
   transition: width .7s cubic-bezier(.22, 1, .36, 1), height .7s cubic-bezier(.22, 1, .36, 1), transform .7s cubic-bezier(.22, 1, .36, 1), opacity .5s ease, filter .6s ease;
 }
 .neb-cloud.c1 {
-  width: 280px;
-  height: 220px;
+  width: 380px;
+  height: 310px;
   border-radius: 44% 56% 62% 38% / 52% 42% 58% 48%;
-  background: radial-gradient(ellipse at 45% 45%, rgba(var(--c-hue), .34) 0%, rgba(var(--c-hue), .12) 48%, transparent 76%);
-  filter: blur(34px);
-  animation: cloudMorph1 14s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse at 45% 45%, rgba(var(--c-hue), .30) 0%, rgba(var(--c-hue), .10) 48%, transparent 76%);
+  filter: blur(42px);
+  animation: cloudMorph1 16s ease-in-out infinite alternate;
 }
 .neb-cloud.c2 {
-  width: 240px;
-  height: 260px;
+  width: 330px;
+  height: 350px;
   border-radius: 58% 42% 46% 54% / 44% 58% 42% 56%;
-  background: radial-gradient(ellipse at 58% 52%, rgba(var(--c-hue), .24) 0%, rgba(var(--c-hue), .08) 50%, transparent 76%);
-  filter: blur(40px);
-  animation: cloudMorph2 18s ease-in-out infinite alternate;
+  background: radial-gradient(ellipse at 58% 52%, rgba(var(--c-hue), .22) 0%, rgba(var(--c-hue), .07) 50%, transparent 76%);
+  filter: blur(48px);
+  animation: cloudMorph2 20s ease-in-out infinite alternate;
 }
-/* 真实 NASA 深空星云纹理层（真透明 RGBA WebP，零黑边，保留真实星云色，外圈 c1/c2 承接天气光晕） */
-.neb-cloud.c3 {
-  width: 256px;
-  height: 256px;
-  background-position: center;
-  background-size: contain;
-  background-repeat: no-repeat;
-  opacity: .88;
-  animation: nebDrift 110s linear infinite;
+/* 真实 NASA 星云动态渲染视频层（透明 VP9 WebM + 静态 WebP 首帧兜底，外圈 c1/c2 承接天气光晕） */
+.neb-cloud.neb-vid {
+  width: 336px;
+  height: 336px;
+  object-fit: contain;
+  opacity: .92;
+  filter: saturate(1.06);
 }
-.cluster[data-cluster="sites"] .neb-cloud.c3 {
-  background-image: url('../img/nebula/sites.webp');
+.cluster[data-cluster="sites"] .neb-cloud.neb-vid {
+  width: 364px;
+  height: 364px;
 }
-.cluster[data-cluster="ext"] .neb-cloud.c3 {
-  background-image: url('../img/nebula/ext.webp');
-  animation-direction: reverse;
-  animation-duration: 128s;
+.cluster[data-cluster="ext"] .neb-cloud.neb-vid {
+  width: 328px;
+  height: 328px;
 }
-.cluster[data-cluster="git"] .neb-cloud.c3 {
-  background-image: url('../img/nebula/git.webp');
-  animation-duration: 142s;
+.cluster[data-cluster="git"] .neb-cloud.neb-vid {
+  width: 312px;
+  height: 312px;
 }
-.cluster-core:hover .neb-cloud.c3 {
+.cluster-core:hover .neb-cloud.neb-vid {
   opacity: 1;
-  filter: saturate(1.12) brightness(1.08);
-}
-@keyframes nebDrift {
-  from { transform: rotate(0deg) scale(1); }
-  50%  { transform: rotate(180deg) scale(1.04); }
-  to   { transform: rotate(360deg) scale(1); }
+  filter: saturate(1.14) brightness(1.07);
 }
 @keyframes cloudMorph1 {
   0%   { transform: translate(-10px, -6px) rotate(0deg) scale(1); }
@@ -2556,10 +2563,10 @@ html[data-gis="on"] #gisEntry { display: inline-flex !important; }
   transform: scale(1.55);
   opacity: .72;
 }
-.cosmos.has-active .cluster.is-active .neb-cloud.c3 {
-  width: 316px;
-  height: 316px;
-  opacity: .94;
+.cosmos.has-active .cluster.is-active .neb-cloud.neb-vid {
+  width: 396px;
+  height: 396px;
+  opacity: .96;
   filter: saturate(1.1) brightness(1.04);
 }
 /* 展开时出现一层细腻的主星椭圆星轨，尺寸严格复用 JS 计算的 --rx / --ry */
@@ -2762,10 +2769,14 @@ html[data-theme="light"] .foot.meteor-sky { background: transparent; border: 0; 
     width: auto; height: auto;
     transform: none !important;
   }
-  .cluster-core { width: 152px; height: 138px; }
-  .neb-cloud.c1 { width: 176px; height: 142px; filter: blur(22px); }
-  .neb-cloud.c2 { width: 152px; height: 164px; filter: blur(28px); }
-  .neb-cloud.c3 { width: 156px; height: 156px; }
+  .nebula-web { display: none; }
+  .cluster-core { width: 196px; height: 184px; }
+  .neb-cloud.c1 { width: 220px; height: 184px; filter: blur(26px); }
+  .neb-cloud.c2 { width: 196px; height: 210px; filter: blur(32px); }
+  .neb-cloud.neb-vid,
+  .cluster[data-cluster="sites"] .neb-cloud.neb-vid,
+  .cluster[data-cluster="ext"] .neb-cloud.neb-vid,
+  .cluster[data-cluster="git"] .neb-cloud.neb-vid { width: 204px; height: 204px; }
   .cluster-core h2 { font-size: .92rem; }
 
   .cosmos.has-active .cluster.is-active {

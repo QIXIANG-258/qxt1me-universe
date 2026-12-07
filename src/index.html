@@ -60,7 +60,7 @@
     <link rel="preload" href="fonts/qx-serif-semibold-uv.woff2" as="font" type="font/woff2" crossorigin />
     <!-- 自托管字体声明 -->
     <link rel="stylesheet" href="css/fonts.css?v=4847ec21c6" />
-    <link rel="stylesheet" href="css/style.css?v=264c126266" />
+    <link rel="stylesheet" href="css/style.css?v=5e1da4c2c0" />
     <!-- 站点图标（2026-10-07）：源图是一张光圈/快门线稿。
          ⚠️ 图标**自带深色圆角底**（站点暖黑 #0f0f0f）+ 暖白线稿 ——
             不能做「透明底 + 深色线」，否则浏览器深色主题的标签栏上会看不见
@@ -273,11 +273,15 @@
            写死 aria-label 反而不会翻。 -->
       <div class="cosmos" id="cosmos">
         <div class="boards" id="boards">
+          <svg class="nebula-web" id="nebulaWeb" aria-hidden="true"></svg>
       <nav class="container social-container cluster" id="clusterSites" data-cluster="sites" aria-labelledby="sitesTitle">
         <button type="button" class="cluster-core" aria-expanded="false" aria-controls="satSites">
           <span class="neb-cloud c1" aria-hidden="true"></span>
           <span class="neb-cloud c2" aria-hidden="true"></span>
-          <span class="neb-cloud c3" aria-hidden="true"></span>
+          <video class="neb-cloud neb-vid" autoplay loop muted playsinline preload="auto" poster="img/nebula/sites.webp" aria-hidden="true">
+            <source src="media/nebula/sites.webm" type="video/webm">
+            <source src="media/nebula/sites.mp4" type="video/mp4">
+          </video>
           <span class="cluster-dots" aria-hidden="true"></span>
           <h2 id="sitesTitle">
             <i class="ico" aria-hidden="true">
@@ -323,7 +327,10 @@
         <button type="button" class="cluster-core" aria-expanded="false" aria-controls="satExt">
           <span class="neb-cloud c1" aria-hidden="true"></span>
           <span class="neb-cloud c2" aria-hidden="true"></span>
-          <span class="neb-cloud c3" aria-hidden="true"></span>
+          <video class="neb-cloud neb-vid" autoplay loop muted playsinline preload="auto" poster="img/nebula/ext.webp" aria-hidden="true">
+            <source src="media/nebula/ext.webm" type="video/webm">
+            <source src="media/nebula/ext.mp4" type="video/mp4">
+          </video>
           <span class="cluster-dots" aria-hidden="true"></span>
           <h2 id="extTitle">
             <i class="ico" aria-hidden="true">
@@ -390,7 +397,10 @@
         <button type="button" class="cluster-core" aria-expanded="false" aria-controls="satGit">
           <span class="neb-cloud c1" aria-hidden="true"></span>
           <span class="neb-cloud c2" aria-hidden="true"></span>
-          <span class="neb-cloud c3" aria-hidden="true"></span>
+          <video class="neb-cloud neb-vid" autoplay loop muted playsinline preload="auto" poster="img/nebula/git.webp" aria-hidden="true">
+            <source src="media/nebula/git.webm" type="video/webm">
+            <source src="media/nebula/git.mp4" type="video/mp4">
+          </video>
           <span class="cluster-dots" aria-hidden="true"></span>
           <h2 id="gitTitle">
             <i class="ico" aria-hidden="true">
@@ -486,6 +496,6 @@
       <span class="visits-today" id="visits-today"></span>
     </div>
 
-    <script src="js/app.js?v=3639f73364"></script>
+    <script src="js/app.js?v=cf60c907a5"></script>
   </body>
 </html>

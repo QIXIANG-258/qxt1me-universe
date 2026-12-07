@@ -968,16 +968,77 @@
 
   var cosmosEl = $("#cosmos");
   var boardsEl = $("#boards");
+  var nebulaWebEl = $("#nebulaWeb");
   var clusterEls = cosmosEl ? Array.prototype.slice.call(cosmosEl.querySelectorAll(".cluster")) : [];
   var activeCluster = null;
   var driftReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // 三团星云的自由飘动状态（相对 .boards 中心偏移 px）
-  var driftState = [
-    { x: -270, y: -22, vx: 0.24,  vy: 0.16,  ph: 0.4,  hover: false },
-    { x: 10,   y: 42,  vx: -0.20, vy: -0.18, ph: 2.1,  hover: false },
-    { x: 275,  y: -26, vx: -0.22, vy: 0.19,  ph: 4.3,  hover: false }
-  ];
+  // 固定星云系构图：三团星云呈不对称深空星系三角排布（相对 .boards 中心）
+  function getSystemPositions() {
+    var bw = (boardsEl && boardsEl.clientWidth) ? boardsEl.clientWidth : Math.min(1180, window.innerWidth || 1280);
+    var bh = (boardsEl && boardsEl.clientHeight) ? boardsEl.clientHeight : 540;
+    var rx = Math.min(350, Math.max(220, bw * 0.305));
+    var ry = Math.min(126, Math.max(76, bh * 0.21));
+    return [
+      { x: -rx,        y: -ry * 0.42 }, // sites（蟹状星云 · 主星云）
+      { x: rx * 0.05,  y:  ry * 0.88 }, // ext（螺旋星云 · 中下伴星云）
+      { x: rx * 0.98,  y: -ry * 0.56 }  // git（玫瑰星云 · 右上伴星云）
+    ];
+  }
+
+  function renderNebulaWeb(pts) {
+    if (!nebulaWebEl || !boardsEl || window.innerWidth <= 760) return;
+    var bw = boardsEl.clientWidth || 1100;
+    var bh = boardsEl.clientHeight || 540;
+    var cx = bw / 2, cy = bh / 2;
+    var p = pts.map(function (pt) { return { x: cx + pt.x, y: cy + pt.y }; });
+    var ns = "http://www.w3.org/2000/svg";
+    nebulaWebEl.setAttribute("viewBox", "0 0 " + bw + " " + bh);
+    nebulaWebEl.innerHTML = "";
+
+    // 淡雅星云系外环星轨（让三团星云形成一个完整的天体系统）
+    var orbit = document.createElementNS(ns, "ellipse");
+    orbit.setAttribute("cx", cx.toFixed(1));
+    orbit.setAttribute("cy", (cy + 8).toFixed(1));
+    orbit.setAttribute("rx", Math.min(460, bw * 0.41).toFixed(1));
+    orbit.setAttribute("ry", Math.min(205, bh * 0.37).toFixed(1));
+    orbit.setAttribute("transform", "rotate(-6 " + cx.toFixed(1) + " " + (cy + 8).toFixed(1) + ")");
+    orbit.setAttribute("fill", "none");
+    orbit.setAttribute("stroke", "rgba(215, 228, 255, 0.08)");
+    orbit.setAttribute("stroke-width", "1");
+    orbit.setAttribute("stroke-dasharray", "3 7");
+    nebulaWebEl.appendChild(orbit);
+
+    // 三团星云之间的微弱引力弧线（星云系连线）
+    var pairs = [
+      [p[0], p[1], 0.14],
+      [p[1], p[2], 0.14],
+      [p[0], p[2], -0.10]
+    ];
+    pairs.forEach(function (pair) {
+      var a = pair[0], b = pair[1], bend = pair[2];
+      var mx = (a.x + b.x) / 2 - (b.y - a.y) * bend;
+      var my = (a.y + b.y) / 2 + (b.x - a.x) * bend;
+      var path = document.createElementNS(ns, "path");
+      path.setAttribute("d", "M " + a.x.toFixed(1) + " " + a.y.toFixed(1) + " Q " + mx.toFixed(1) + " " + my.toFixed(1) + " " + b.x.toFixed(1) + " " + b.y.toFixed(1));
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", "rgba(210, 226, 255, 0.11)");
+      path.setAttribute("stroke-width", "1");
+      path.setAttribute("stroke-dasharray", "2 6");
+      nebulaWebEl.appendChild(path);
+    });
+  }
+
+  function positionNebulaSystem() {
+    if (window.innerWidth <= 760) return;
+    var pts = getSystemPositions();
+    clusterEls.forEach(function (cl, idx) {
+      var pt = pts[idx] || { x: 0, y: 0 };
+      cl.classList.remove("is-drifting");
+      cl.style.transform = "translate3d(" + pt.x.toFixed(1) + "px," + pt.y.toFixed(1) + "px,0)";
+    });
+    renderNebulaWeb(pts);
+  }
 
   function visibleSats(cl) {
     return Array.prototype.slice.call(cl.querySelectorAll(".sat-field a")).filter(function (a) {
@@ -990,8 +1051,8 @@
     var sats = visibleSats(cl);
     var n = sats.length;
     var vw = window.innerWidth || 1280;
-    var rx = Math.round(Math.min(310, Math.max(200, vw * 0.25)));
-    var ry = n >= 6 ? 146 : 128;
+    var rx = Math.round(Math.min(340, Math.max(220, vw * 0.27)));
+    var ry = n >= 6 ? 168 : 152;
     cl.style.setProperty("--rx", rx + "px");
     cl.style.setProperty("--ry", ry + "px");
     var startAngle = n === 2 ? Math.PI : -Math.PI / 2;
@@ -1019,9 +1080,9 @@
           var d = document.createElement("span");
           d.className = "cluster-dot";
           var a = (Math.PI * 2 * i) / Math.max(1, sats.length) + 0.45;
-          var r = 46 + (i % 3) * 18;
+          var r = 64 + (i % 3) * 24;
           d.style.setProperty("--dx", Math.round(Math.cos(a) * r) + "px");
-          d.style.setProperty("--dy", Math.round(Math.sin(a) * r * 0.78) + "px");
+          d.style.setProperty("--dy", Math.round(Math.sin(a) * r * 0.80) + "px");
           d.style.setProperty("--ds", (4 + (i % 2) * 2) + "px");
           d.style.setProperty("--dt", (2.4 + (i % 4) * 0.7).toFixed(1) + "s");
           d.style.setProperty("--dd", (-i * 0.55).toFixed(2) + "s");
@@ -1038,10 +1099,10 @@
     clusterEls.forEach(function (cl) {
       cl.classList.remove("is-drifting");
       if (cl === activeCluster) {
-        cl.style.transform = "translate3d(0px, 24px, 0)";
+        cl.style.transform = "translate3d(0px, 28px, 0)";
       } else {
-        var dx = dockIdx === 0 ? -78 : 78;
-        cl.style.transform = "translate3d(" + dx + "px, -192px, 0)";
+        var dx = dockIdx === 0 ? -82 : 82;
+        cl.style.transform = "translate3d(" + dx + "px, -220px, 0)";
         dockIdx++;
       }
     });
@@ -1061,64 +1122,25 @@
     if (activeCluster) {
       positionActiveClusters();
     } else if (window.innerWidth > 760) {
-      clusterEls.forEach(function (cl, idx) {
-        var st = driftState[idx];
-        cl.style.transform = "translate3d(" + st.x.toFixed(1) + "px," + st.y.toFixed(1) + "px,0)";
-      });
-      setTimeout(function () {
-        if (!activeCluster) clusterEls.forEach(function (cl) { cl.classList.add("is-drifting"); });
-      }, 740);
+      positionNebulaSystem();
     }
   }
 
   if (cosmosEl && clusterEls.length) {
-    clusterEls.forEach(function (cl, idx) {
+    clusterEls.forEach(function (cl) {
       var core = cl.querySelector(".cluster-core");
       if (core) {
         core.addEventListener("click", function (ev) {
           ev.stopPropagation();
           setActiveCluster(cl);
         });
-        core.addEventListener("pointerenter", function () { if (driftState[idx]) driftState[idx].hover = true; });
-        core.addEventListener("pointerleave", function () { if (driftState[idx]) driftState[idx].hover = false; });
       }
-      if (window.innerWidth > 760) {
-        cl.classList.add("is-drifting");
-        cl.style.transform = "translate3d(" + driftState[idx].x + "px," + driftState[idx].y + "px,0)";
+      if (driftReduced) {
+        var v = cl.querySelector(".neb-vid");
+        if (v && v.pause) { v.removeAttribute("autoplay"); v.pause(); }
       }
     });
-
-    (function tickNebulaDrift() {
-      if (!activeCluster && !driftReduced && window.innerWidth > 760 && boardsEl) {
-        var bw = boardsEl.clientWidth || 960;
-        var bh = boardsEl.clientHeight || 440;
-        var maxX = Math.max(220, bw * 0.38);
-        var maxY = Math.max(90, bh * 0.30);
-        for (var i = 0; i < clusterEls.length; i++) {
-          var st = driftState[i];
-          var speed = st.hover ? 0.14 : 1.0;
-          st.ph += 0.007 * speed;
-          st.x += (st.vx + Math.sin(st.ph) * 0.14) * speed;
-          st.y += (st.vy + Math.cos(st.ph * 0.8) * 0.12) * speed;
-          if (st.x < -maxX) { st.x = -maxX; st.vx = Math.abs(st.vx); }
-          if (st.x >  maxX) { st.x =  maxX; st.vx = -Math.abs(st.vx); }
-          if (st.y < -maxY) { st.y = -maxY; st.vy = Math.abs(st.vy); }
-          if (st.y >  maxY) { st.y =  maxY; st.vy = -Math.abs(st.vy); }
-          for (var j = i + 1; j < clusterEls.length; j++) {
-            var o = driftState[j];
-            var dx = o.x - st.x, dy = o.y - st.y;
-            var dist = Math.sqrt(dx * dx + dy * dy) || 1;
-            if (dist < 220) {
-              var push = (220 - dist) * 0.0025;
-              st.x -= (dx / dist) * push; st.y -= (dy / dist) * push;
-              o.x  += (dx / dist) * push; o.y  += (dy / dist) * push;
-            }
-          }
-          clusterEls[i].style.transform = "translate3d(" + st.x.toFixed(1) + "px," + st.y.toFixed(1) + "px,0)";
-        }
-      }
-      if (!driftReduced) requestAnimationFrame(tickNebulaDrift);
-    })();
+    positionNebulaSystem();
 
     document.addEventListener("click", function (ev) {
       if (!activeCluster) return;
@@ -1132,6 +1154,8 @@
       if (activeCluster) {
         layoutClusterSats(activeCluster);
         positionActiveClusters();
+      } else {
+        positionNebulaSystem();
       }
     });
     var langBtnEl = $("#langBtn");

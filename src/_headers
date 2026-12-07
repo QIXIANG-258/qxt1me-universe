@@ -112,3 +112,7 @@
 # 星云贴图（NASA 深空 WebP，无指纹，30 天缓存）
 /img/nebula/*.webp
   Cache-Control: public, max-age=2592000
+
+# 星云动态循环视频（透明 VP9 WebM + MP4 兜底，30 天缓存）
+/media/nebula/*
+  Cache-Control: public, max-age=2592000
