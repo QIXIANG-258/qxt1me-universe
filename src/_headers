@@ -108,3 +108,7 @@
 #    匹配 icon-180/192/512 等，不会命中 og-cover.png）；/* 兜底段照旧只放安全头。
 /og-cover.png
   Cache-Control: public, max-age=300
+
+# 星云贴图（NASA 深空 WebP，无指纹，30 天缓存）
+/img/nebula/*.webp
+  Cache-Control: public, max-age=2592000
