@@ -99,9 +99,43 @@ async function readCounts(env, date) {
   };
 }
 
+async function probeSite(url) {
+  const t0 = Date.now();
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 4000);
+  try {
+    const r = await fetch(url, { method: "HEAD", redirect: "follow", signal: ac.signal });
+    clearTimeout(timer);
+    return { ok: r.status >= 200 && r.status < 400, status: r.status, ms: Date.now() - t0 };
+  } catch (_) {
+    clearTimeout(timer);
+    return { ok: false, status: 0, ms: null };
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/ping") {
+      if (request.method !== "GET" && request.method !== "HEAD") {
+        return json({ ok: false, error: "method not allowed" }, 405);
+      }
+      if (url.searchParams.get("cluster") === "1") {
+        const targets = [
+          ["blog", "https://blog.qxtime.dev/"],
+          ["gear", "https://gear.qxtime.dev/"],
+          ["2048", "https://2048.qxtime.dev/"],
+        ];
+        if (url.searchParams.get("gis") === "1") {
+          targets.push(["gis", "https://gis.qxtime.dev/"]);
+        }
+        const entries = await Promise.all(
+          targets.map(async ([k, u]) => [k, await probeSite(u)])
+        );
+        return json({ ok: true, ts: Date.now(), sites: Object.fromEntries(entries) });
+      }
+      return json({ ok: true, ts: Date.now() });
+    }
     if (url.pathname !== "/api/visits") {
       /* 非计数路径交回静态资源（正常情况下走不到这里，因为
          assets 只把 /api/* 标记为 run_worker_first） */

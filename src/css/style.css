@@ -2812,6 +2812,209 @@ html[data-theme="light"] .foot.meteor-sky { background: transparent; border: 0; 
   .meteor-pill .c-val.long { font-size: .82rem; word-break: break-all; }
 }
 
+/* ── 6. 左下角网络延迟监控（紧贴 .visits 访客徽标上方） ── */
+.net-mon {
+  position: fixed;
+  left: 14px;
+  bottom: 50px;
+  z-index: 25;
+  --net-color: #22e584;
+  --net-glow: rgba(34, 229, 132, .26);
+}
+.net-mon[data-state="pending"] {
+  --net-color: #94a3b8;
+  --net-glow: rgba(148, 163, 184, .18);
+}
+.net-mon[data-state="fair"] {
+  --net-color: #fbbf24;
+  --net-glow: rgba(251, 191, 36, .26);
+}
+.net-mon[data-state="slow"] {
+  --net-color: #fb923c;
+  --net-glow: rgba(251, 146, 60, .28);
+}
+.net-mon[data-state="offline"] {
+  --net-color: #fb7185;
+  --net-glow: rgba(251, 113, 133, .30);
+}
+.net-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px 6px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(190, 206, 240, .16);
+  background: rgba(22, 27, 42, .78);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .38);
+  color: var(--net-color);
+  font-family: ui-monospace, SFMono-Regular, Consolas, var(--f-cn), monospace;
+  font-size: .78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition: transform .22s var(--ease), border-color .22s ease, box-shadow .22s ease, background .22s ease;
+}
+.net-pill:hover,
+.net-pill:focus-visible {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--net-color) 52%, transparent);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .44), 0 0 18px var(--net-glow);
+  outline: none;
+}
+.net-pill .ico {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  color: var(--net-color);
+}
+.net-pill .ico svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.net-ms {
+  min-width: 34px;
+  text-align: left;
+}
+
+/* 悬停气泡提示（仿图示圆角气泡 + 指向小三角，悬浮于胶囊上方不挡访客数） */
+.net-tip {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 9px);
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: rgba(232, 237, 244, .95);
+  color: #273244;
+  font-family: var(--f-cn);
+  font-size: .74rem;
+  font-weight: 500;
+  letter-spacing: .03em;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .38);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity .2s ease, transform .2s var(--ease);
+}
+.net-tip::after {
+  content: "";
+  position: absolute;
+  left: 22px;
+  top: 100%;
+  width: 8px;
+  height: 8px;
+  background: rgba(232, 237, 244, .95);
+  transform: translateY(-4px) rotate(45deg);
+  border-radius: 1.5px;
+}
+.net-mon:not(.is-open):hover .net-tip,
+.net-mon:not(.is-open):focus-within .net-tip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 点击展开的站群延迟详情浮层 */
+.net-pop {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 10px);
+  width: 248px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(205, 222, 255, .16);
+  background: rgba(12, 16, 28, .90);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, .58);
+  color: rgb(var(--fg-rgb));
+  font-family: var(--f-cn);
+}
+.net-pop[hidden] { display: none; }
+.net-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(205, 222, 255, .10);
+}
+.net-pop-title {
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: rgba(var(--fg-rgb), .92);
+}
+.net-refresh {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(205, 222, 255, .18);
+  background: rgba(255, 255, 255, .05);
+  color: rgba(var(--fg-rgb), .78);
+  font: inherit;
+  font-size: .7rem;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.net-refresh:hover {
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  border-color: rgba(205, 222, 255, .36);
+}
+.net-pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.net-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: .75rem;
+}
+.net-row-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(var(--fg-rgb), .86);
+}
+.net-row-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94a3b8;
+  flex-shrink: 0;
+}
+.net-row[data-state="good"] .net-row-dot { background: #22e584; box-shadow: 0 0 8px rgba(34, 229, 132, .65); }
+.net-row[data-state="fair"] .net-row-dot { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, .6); }
+.net-row[data-state="slow"] .net-row-dot { background: #fb923c; box-shadow: 0 0 8px rgba(251, 146, 60, .6); }
+.net-row[data-state="offline"] .net-row-dot { background: #fb7185; box-shadow: 0 0 8px rgba(251, 113, 133, .65); }
+.net-row-val {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: .73rem;
+  color: rgba(var(--fg-rgb), .65);
+}
+.net-row[data-state="good"] .net-row-val { color: #22e584; }
+.net-row[data-state="fair"] .net-row-val { color: #fbbf24; }
+.net-row[data-state="slow"] .net-row-val { color: #fb923c; }
+.net-row[data-state="offline"] .net-row-val { color: #fb7185; }
+
+@media (max-width: 760px) {
+  .net-mon { bottom: 48px; }
+  .net-pill { padding: 5px 10px 5px 8px; font-size: .73rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nebula-orb, .neb-cloud, .cluster-dot, .meteor-track, .scroll-cue .ico {
     animation: none !important;

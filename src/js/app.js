@@ -1256,6 +1256,201 @@
     window.addEventListener("resize", resize);
   })();
 
+  /* ---------------------------------------------------------
+     ★ 2026-12-08 左下角网络延迟监控（/api/ping 实时测速 + 站群巡检）
+     --------------------------------------------------------- */
+  (function initNetMonitor() {
+    var mon = $("#netMon");
+    var btn = $("#netBtn");
+    var msEl = $("#netMs");
+    var tipText = $("#netTipText");
+    var pop = $("#netPop");
+    var popList = $("#netPopList");
+    var refreshBtn = $("#netRefresh");
+    if (!mon || !btn || !msEl) return;
+
+    var lastState = "pending";
+    var lastMs = null;
+    var clusterResults = {};
+
+    function classify(ms, ok) {
+      if (!ok || ms == null) return "offline";
+      if (ms < 320) return "good";
+      if (ms < 900) return "fair";
+      return "slow";
+    }
+
+    function statusCopy(state) {
+      var isEn = document.documentElement.lang === "en";
+      if (state === "pending") return isEn ? "Service: Checking…" : "服务状态：测速中…";
+      if (state === "good") return isEn ? "Service: Normal" : "服务状态：正常";
+      if (state === "fair") return isEn ? "Service: Normal (Warm)" : "服务状态：正常（偏慢）";
+      if (state === "slow") return isEn ? "Service: High Latency" : "服务状态：波动";
+      return isEn ? "Service: Unreachable" : "服务状态：连接异常";
+    }
+
+    function renderMain() {
+      var isEn = document.documentElement.lang === "en";
+      mon.setAttribute("data-state", lastState);
+      if (lastState === "pending") {
+        msEl.textContent = "…";
+      } else if (lastState === "offline") {
+        msEl.textContent = isEn ? "Offline" : "离线";
+      } else {
+        msEl.textContent = Math.round(lastMs) + "ms";
+      }
+      if (tipText) tipText.textContent = statusCopy(lastState);
+    }
+
+    function pingSelf() {
+      var t0 = performance.now();
+      var url = "/api/ping?t=" + Date.now();
+      return fetch(url, { cache: "no-store", method: "GET" })
+        .then(function (r) {
+          if (r.ok && (r.headers.get("content-type") || "").indexOf("json") >= 0) {
+            return r.json().then(function () { return { ok: true, ms: performance.now() - t0 }; });
+          }
+          // 本地静态预览无 Worker 时回退到同源 favicon 测速
+          var t1 = performance.now();
+          return fetch("/favicon.ico?t=" + Date.now(), { cache: "no-store", method: "HEAD" })
+            .then(function (r2) { return { ok: r2.ok, ms: performance.now() - t1 }; });
+        })
+        .catch(function () { return { ok: false, ms: null }; });
+    }
+
+    function pingCluster() {
+      var hasGis = document.documentElement.getAttribute("data-gis") === "on";
+      var url = "/api/ping?cluster=1" + (hasGis ? "&gis=1" : "") + "&t=" + Date.now();
+      return fetch(url, { cache: "no-store", method: "GET" })
+        .then(function (r) {
+          if (r.ok && (r.headers.get("content-type") || "").indexOf("json") >= 0) {
+            return r.json();
+          }
+          return null;
+        })
+        .catch(function () { return null; });
+    }
+
+    function clusterTargets() {
+      var isEn = document.documentElement.lang === "en";
+      var list = [
+        { key: "universe", label: isEn ? "universe" : "universe · 总入口" },
+        { key: "blog",     label: isEn ? "Photo Blog" : "摄影博客" },
+        { key: "gear",     label: isEn ? "Gear Index" : "器材筛选库" },
+        { key: "2048",     label: isEn ? "2048 Game" : "2048 小游戏" }
+      ];
+      if (document.documentElement.getAttribute("data-gis") === "on") {
+        list.push({ key: "gis", label: isEn ? "GIS Guide" : "GIS 学习指南" });
+      }
+      return list;
+    }
+
+    function renderPopList() {
+      if (!popList) return;
+      var isEn = document.documentElement.lang === "en";
+      var html = clusterTargets().map(function (item) {
+        var r = clusterResults[item.key];
+        var st = r ? r.state : "pending";
+        var val = !r || st === "pending"
+          ? "…"
+          : (st === "offline" ? (isEn ? "Offline" : "异常") : (Math.round(r.ms) + "ms"));
+        return (
+          '<div class="net-row" data-state="' + st + '">' +
+            '<span class="net-row-name"><span class="net-row-dot"></span>' + item.label + "</span>" +
+            '<span class="net-row-val">' + val + "</span>" +
+          "</div>"
+        );
+      }).join("");
+      popList.innerHTML = html;
+    }
+
+    function runSelfPing() {
+      return pingSelf().then(function (res) {
+        lastMs = res.ms;
+        lastState = classify(res.ms, res.ok);
+        clusterResults.universe = { state: lastState, ms: res.ms };
+        renderMain();
+        if (mon.classList.contains("is-open")) renderPopList();
+      });
+    }
+
+    function runClusterPing() {
+      var targets = clusterTargets();
+      targets.forEach(function (item) {
+        clusterResults[item.key] = { state: "pending", ms: null };
+      });
+      renderPopList();
+      Promise.all([pingSelf(), pingCluster()]).then(function (pair) {
+        var selfRes = pair[0];
+        var clData = pair[1];
+        var baseMs = selfRes.ok && selfRes.ms != null ? selfRes.ms : 0;
+        lastMs = selfRes.ms;
+        lastState = classify(selfRes.ms, selfRes.ok);
+        clusterResults.universe = { state: lastState, ms: selfRes.ms };
+        renderMain();
+
+        var sites = clData && clData.sites ? clData.sites : {};
+        targets.forEach(function (item) {
+          if (item.key === "universe") return;
+          var s = sites[item.key];
+          if (!s) {
+            clusterResults[item.key] = { state: "offline", ms: null };
+          } else if (s.ok) {
+            var totalMs = baseMs + (s.ms || 0);
+            clusterResults[item.key] = { state: classify(totalMs, true), ms: totalMs };
+          } else {
+            clusterResults[item.key] = { state: "offline", ms: null };
+          }
+        });
+        renderPopList();
+      });
+    }
+
+    function setOpen(open) {
+      mon.classList.toggle("is-open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      if (pop) pop.hidden = !open;
+      if (open) runClusterPing();
+    }
+
+    btn.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      setOpen(!mon.classList.contains("is-open"));
+    });
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        runClusterPing();
+      });
+    }
+    document.addEventListener("click", function (ev) {
+      if (!mon.classList.contains("is-open")) return;
+      if (ev.target && ev.target.closest && ev.target.closest("#netMon")) return;
+      setOpen(false);
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && mon.classList.contains("is-open")) setOpen(false);
+    });
+    var langBtnEl2 = $("#langBtn");
+    if (langBtnEl2) {
+      langBtnEl2.addEventListener("click", function () {
+        setTimeout(function () {
+          renderMain();
+          if (mon.classList.contains("is-open")) renderPopList();
+        }, 0);
+      });
+    }
+
+    // 页面首帧稳定后测一次，之后仅前台可见时每 30 秒刷新一次
+    setTimeout(runSelfPing, 500);
+    setInterval(function () {
+      if (document.visibilityState === "visible") runSelfPing();
+    }, 30000);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") runSelfPing();
+    });
+  })();
+
   /* 首帧内联脚本已经按 localStorage 改过 <html lang>，这里把文案补齐 */
   applyLang(document.documentElement.lang === "en" ? "en" : "zh");
   refreshClusters();

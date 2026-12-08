@@ -60,7 +60,7 @@
     <link rel="preload" href="fonts/qx-serif-semibold-uv.woff2" as="font" type="font/woff2" crossorigin />
     <!-- 自托管字体声明 -->
     <link rel="stylesheet" href="css/fonts.css?v=4847ec21c6" />
-    <link rel="stylesheet" href="css/style.css?v=5e1da4c2c0" />
+    <link rel="stylesheet" href="css/style.css?v=400c21dfcf" />
     <!-- 站点图标（2026-10-07）：源图是一张光圈/快门线稿。
          ⚠️ 图标**自带深色圆角底**（站点暖黑 #0f0f0f）+ 暖白线稿 ——
             不能做「透明底 + 深色线」，否则浏览器深色主题的标签栏上会看不见
@@ -484,6 +484,32 @@
          ⚠️ 家族铁律「界面零彩度」：这里全部用 --fg-* 灰阶，不引任何强调色。
          ⚠️ 数据是真计数（Cloudflare KV），不是前端编的 ——
             由服务端真实计数，不是前端编的。 -->
+    <!-- 网络延迟监控（位于左下角访客记录正上方） -->
+    <div class="net-mon" id="netMon" data-state="pending">
+      <div class="net-tip" id="netTip" role="tooltip" aria-hidden="true">
+        <span id="netTipText" data-zh="服务状态：测速中…" data-en="Service: Checking…">服务状态：测速中…</span>
+      </div>
+      <div class="net-pop" id="netPop" role="dialog" aria-label="站群网络监控 / Network Monitor" hidden>
+        <div class="net-pop-head">
+          <span class="net-pop-title" data-zh="站群网络监控" data-en="Cluster Latency">站群网络监控</span>
+          <button type="button" class="net-refresh" id="netRefresh" aria-label="重新测速 / Re-ping" data-zh="刷新" data-en="Ping">刷新</button>
+        </div>
+        <div class="net-pop-list" id="netPopList"></div>
+      </div>
+      <button type="button" class="net-pill" id="netBtn" aria-expanded="false" aria-controls="netPop"
+              aria-label="网络延迟监控 / Network latency">
+        <i class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M2.8 9.2a13.2 13.2 0 0 1 18.4 0"/>
+            <path d="M6.3 12.8a8.4 8.4 0 0 1 11.4 0"/>
+            <path d="M9.7 16.3a3.7 3.7 0 0 1 4.6 0"/>
+            <circle cx="12" cy="19.4" r="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+        </i>
+        <span class="net-ms" id="netMs">…</span>
+      </button>
+    </div>
+
     <div class="visits" id="visits" hidden
          role="status" aria-live="polite"
          data-zh-title="访客记录 · 每日去重" data-en-title="Visitors · deduped daily">
@@ -496,6 +522,6 @@
       <span class="visits-today" id="visits-today"></span>
     </div>
 
-    <script src="js/app.js?v=cf60c907a5"></script>
+    <script src="js/app.js?v=bb03426e75"></script>
   </body>
 </html>
