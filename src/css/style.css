@@ -56,7 +56,7 @@
 
   /* 字族 ← blog 的同名变量。
      注意 blog 的层级是「正文无衬线 + 标题衬线」，不是整站衬线。 */
-  --f-cn: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+  --f-cn: "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
   --f-serif: Georgia, "Times New Roman", "Songti SC", "STSong", serif;
   --f-serif-d: "QX Serif", "Songti SC", "STSong", "SimSun", serif;
   --f-script: "Great Vibes", "Snell Roundhand", "Brush Script MT", "Segoe Script", cursive;
@@ -1101,8 +1101,10 @@ html[data-theme="light"] .scene[data-daypart="dusk"] ~ * .clock-date i {
 }
 
 .weather-temp {
-  font-family: var(--f-serif-d);
-  font-size: 1.05rem;
+  font-family: var(--f-cn);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  font-size: 1.02rem;
   color: rgb(var(--fg-rgb));
 }
 
@@ -1304,8 +1306,9 @@ html[lang="en"] .foot-name {
 
 /* 数字用衬线（与时钟、脚注同族），等宽数字避免逐位跳动 */
 .visits-num {
-  font-family: var(--f-serif);
-  font-size: .95em;
+  font-family: var(--f-cn);
+  font-weight: 500;
+  font-size: .96em;
   font-variant-numeric: tabular-nums;
   color: rgb(var(--fg-rgb));
 }
@@ -1923,10 +1926,12 @@ html[data-theme="light"] body {
   overflow: hidden;
 }
 .hud-clock .clock-time {
-  font-size: 1.05rem;
-  font-weight: 600;
+  font-family: var(--f-cn);
+  font-size: 1.04rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
-  letter-spacing: .06em;
+  letter-spacing: .04em;
   margin: 0;
   white-space: nowrap;
 }
@@ -1936,8 +1941,10 @@ html[data-theme="light"] body {
   align-items: center;
   gap: 5px;
   margin: 0;
+  font-family: var(--f-cn);
   font-size: .78rem;
-  letter-spacing: .04em;
+  text-transform: none;
+  letter-spacing: .03em;
   color: rgba(var(--fg-rgb), .74);
   white-space: nowrap;
 }
@@ -2364,9 +2371,11 @@ main#main {
   border: 0;
   border-radius: 999px;
   width: auto;
-  font-size: 1.08rem;
+  font-family: var(--f-serif-d);
+  font-size: 1.1rem;
   font-weight: 600;
-  letter-spacing: .16em;
+  text-transform: none;
+  letter-spacing: .12em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2831,10 +2840,11 @@ html[data-theme="light"] .foot.meteor-sky { background: transparent; border: 0; 
   backdrop-filter: blur(8px);
   box-shadow: var(--shadow-rest);
   color: rgb(var(--fg-alt-rgb));
-  font-family: var(--f-serif);
+  font-family: var(--f-cn);
   font-size: .74rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  letter-spacing: .04em;
+  letter-spacing: .03em;
   line-height: 1;
   cursor: pointer;
   user-select: none;
@@ -3025,9 +3035,10 @@ html[data-theme="light"] .foot.meteor-sky { background: transparent; border: 0; 
 }
 .net-row[data-state="pending"] .net-row-ico { opacity: .42; }
 .net-row-val {
-  font-family: var(--f-serif);
+  font-family: var(--f-cn);
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  font-size: .75rem;
+  font-size: .74rem;
   color: rgb(var(--fg-alt-rgb));
 }
 .net-row[data-state="smooth"] .net-row-val { color: rgb(var(--fg-rgb)); }
