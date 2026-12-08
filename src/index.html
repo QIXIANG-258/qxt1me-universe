@@ -60,7 +60,7 @@
     <link rel="preload" href="fonts/qx-serif-semibold-uv.woff2" as="font" type="font/woff2" crossorigin />
     <!-- 自托管字体声明 -->
     <link rel="stylesheet" href="css/fonts.css?v=4847ec21c6" />
-    <link rel="stylesheet" href="css/style.css?v=400c21dfcf" />
+    <link rel="stylesheet" href="css/style.css?v=ba4ef02ece" />
     <!-- 站点图标（2026-10-07）：源图是一张光圈/快门线稿。
          ⚠️ 图标**自带深色圆角底**（站点暖黑 #0f0f0f）+ 暖白线稿 ——
             不能做「透明底 + 深色线」，否则浏览器深色主题的标签栏上会看不见
@@ -498,12 +498,16 @@
       </div>
       <button type="button" class="net-pill" id="netBtn" aria-expanded="false" aria-controls="netPop"
               aria-label="网络延迟监控 / Network latency">
-        <i class="ico" aria-hidden="true">
+        <i class="ico net-ico-ok" aria-hidden="true">
           <svg viewBox="0 0 24 24">
-            <path d="M2.8 9.2a13.2 13.2 0 0 1 18.4 0"/>
-            <path d="M6.3 12.8a8.4 8.4 0 0 1 11.4 0"/>
-            <path d="M9.7 16.3a3.7 3.7 0 0 1 4.6 0"/>
-            <circle cx="12" cy="19.4" r="1.2" fill="currentColor" stroke="none"/>
+            <path class="net-arc" d="M3.7 5.8a10.4 10.4 0 0 0 0 12.4M6.6 8.2a6.6 6.6 0 0 0 0 7.6M20.3 5.8a10.4 10.4 0 0 1 0 12.4M17.4 8.2a6.6 6.6 0 0 1 0 7.6"/>
+            <path class="net-solid" d="M12 7.2a3.9 3.9 0 0 0-2.38 7c.54.44.9 1.04 1.03 1.75h2.7c.13-.71.49-1.31 1.03-1.75A3.9 3.9 0 0 0 12 7.2zM10.75 17.25h2.5v.35a1.25 1.25 0 0 1-2.5 0z"/>
+          </svg>
+        </i>
+        <i class="ico net-ico-bad" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="8.8"/>
+            <path d="M8.8 8.8l6.4 6.4M15.2 8.8l-6.4 6.4"/>
           </svg>
         </i>
         <span class="net-ms" id="netMs">…</span>
@@ -522,6 +526,6 @@
       <span class="visits-today" id="visits-today"></span>
     </div>
 
-    <script src="js/app.js?v=bb03426e75"></script>
+    <script src="js/app.js?v=2db2ec27a7"></script>
   </body>
 </html>

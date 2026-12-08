@@ -1273,20 +1273,24 @@
     var lastMs = null;
     var clusterResults = {};
 
+    var SVG_OK =
+      '<svg viewBox="0 0 24 24"><path class="net-arc" d="M3.7 5.8a10.4 10.4 0 0 0 0 12.4M6.6 8.2a6.6 6.6 0 0 0 0 7.6M20.3 5.8a10.4 10.4 0 0 1 0 12.4M17.4 8.2a6.6 6.6 0 0 1 0 7.6"/>' +
+      '<path class="net-solid" d="M12 7.2a3.9 3.9 0 0 0-2.38 7c.54.44.9 1.04 1.03 1.75h2.7c.13-.71.49-1.31 1.03-1.75A3.9 3.9 0 0 0 12 7.2zM10.75 17.25h2.5v.35a1.25 1.25 0 0 1-2.5 0z"/></svg>';
+    var SVG_BAD =
+      '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.8"/><path d="M8.8 8.8l6.4 6.4M15.2 8.8l-6.4 6.4"/></svg>';
+
     function classify(ms, ok) {
       if (!ok || ms == null) return "offline";
-      if (ms < 320) return "good";
-      if (ms < 900) return "fair";
-      return "slow";
+      if (ms < 850) return "smooth";
+      return "blocked";
     }
 
     function statusCopy(state) {
       var isEn = document.documentElement.lang === "en";
       if (state === "pending") return isEn ? "Service: Checking…" : "服务状态：测速中…";
-      if (state === "good") return isEn ? "Service: Normal" : "服务状态：正常";
-      if (state === "fair") return isEn ? "Service: Normal (Warm)" : "服务状态：正常（偏慢）";
-      if (state === "slow") return isEn ? "Service: High Latency" : "服务状态：波动";
-      return isEn ? "Service: Unreachable" : "服务状态：连接异常";
+      if (state === "smooth") return isEn ? "Service: Smooth" : "服务状态：流畅";
+      if (state === "blocked") return isEn ? "Service: Congested" : "服务状态：阻塞";
+      return isEn ? "Service: Offline" : "服务状态：离线";
     }
 
     function renderMain() {
@@ -1351,12 +1355,16 @@
       var html = clusterTargets().map(function (item) {
         var r = clusterResults[item.key];
         var st = r ? r.state : "pending";
+        var isBad = st === "blocked" || st === "offline";
         var val = !r || st === "pending"
           ? "…"
-          : (st === "offline" ? (isEn ? "Offline" : "异常") : (Math.round(r.ms) + "ms"));
+          : (st === "offline" ? (isEn ? "Offline" : "离线") : (Math.round(r.ms) + "ms"));
         return (
           '<div class="net-row" data-state="' + st + '">' +
-            '<span class="net-row-name"><span class="net-row-dot"></span>' + item.label + "</span>" +
+            '<span class="net-row-name">' +
+              '<span class="net-row-ico' + (isBad ? " is-bad" : "") + '" aria-hidden="true">' + (isBad ? SVG_BAD : SVG_OK) + "</span>" +
+              item.label +
+            "</span>" +
             '<span class="net-row-val">' + val + "</span>" +
           "</div>"
         );
