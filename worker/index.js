@@ -125,6 +125,7 @@ export default {
           ["blog", "https://blog.qxtime.dev/"],
           ["gear", "https://gear.qxtime.dev/"],
           ["2048", "https://2048.qxtime.dev/"],
+          ["osu", "https://osu.qxtime.dev/"],
         ];
         if (url.searchParams.get("gis") === "1") {
           targets.push(["gis", "https://gis.qxtime.dev/"]);

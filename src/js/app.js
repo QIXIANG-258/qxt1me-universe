@@ -44,6 +44,7 @@
   var BLOG = "https://blog.qxtime.dev/";
   var GEAR = "https://gear.qxtime.dev/";
   var G2048 = "https://2048.qxtime.dev/";
+  var OSU = "https://osu.qxtime.dev/";
 
   /* 站点直达。前缀对应「站点」栏里的站名，不是站内某页 ——
      universe 只负责把前缀解析到「哪个站」。
@@ -53,10 +54,11 @@
   var SITES = {
     "ph:": BLOG,        /* 摄影博客 Photo Blog */
     "blog:": BLOG,
-    "gear:": GEAR,      /* 器材筛选库 Gear Index —— 注意域名是 gear-search. 不是 gear. */
+    "gear:": GEAR,      /* 器材筛选库 Gear Index */
     "gs:": GEAR,
     "2048:": G2048,     /* 2048 小游戏（2026-10-07 上线） */
-    "game:": G2048
+    "game:": G2048,
+    "osu:": OSU         /* osu! Lab 谱面预览与 AI 制谱台（2026-12-09 上线） */
   };
 
   /* ---------------------------------------------------------
@@ -1346,7 +1348,8 @@
         { key: "universe", label: isEn ? "universe" : "universe · 总入口" },
         { key: "blog",     label: isEn ? "Photo Blog" : "摄影博客" },
         { key: "gear",     label: isEn ? "Gear Index" : "器材筛选库" },
-        { key: "2048",     label: isEn ? "2048 Game" : "2048 小游戏" }
+        { key: "2048",     label: isEn ? "2048 Game" : "2048 小游戏" },
+        { key: "osu",      label: isEn ? "osu! Lab" : "osu! 音游工具" }
       ];
       if (document.documentElement.getAttribute("data-gis") === "on") {
         list.push({ key: "gis", label: isEn ? "GIS Guide" : "GIS 学习指南" });
