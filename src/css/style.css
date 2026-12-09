@@ -2143,6 +2143,85 @@ html[data-theme="light"] body {
   flex-shrink: 0;
 }
 
+/* 机械字轮翻牌语言切换器（与全站群统一；overflow:hidden 仅在内层，保留 pointer:coarse 的 ::after 触控热区） */
+.lang-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.lang-drum {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  transition: transform .15s var(--ease);
+}
+.lang-btn:active .lang-drum { transform: scale(.92); }
+.lang-drum::before,
+.lang-drum::after {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  color: inherit;
+  pointer-events: none;
+  backface-visibility: hidden;
+  transition: transform .34s cubic-bezier(.22, 1.26, .36, 1), opacity .22s ease, color .25s var(--ease);
+  will-change: transform, opacity;
+}
+.lang-drum::before {
+  content: "EN";
+  font-family: var(--f-cn);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: .04em;
+  transform: perspective(140px) translateY(0) rotateX(0deg) scale(1);
+  opacity: 1;
+}
+.lang-drum::after {
+  content: "中";
+  font-family: var(--f-cn);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transform: perspective(140px) translateY(105%) rotateX(-62deg) scale(.86);
+  opacity: 0;
+}
+@media (hover: hover) {
+  .lang-btn:hover .lang-drum::before {
+    transform: perspective(140px) translateY(-1.5px) rotateX(8deg) scale(1);
+  }
+  .lang-btn:hover .lang-drum::after {
+    transform: perspective(140px) translateY(88%) rotateX(-52deg) scale(.88);
+    opacity: .16;
+  }
+  html[lang="en"] .lang-btn:hover .lang-drum::before {
+    transform: perspective(140px) translateY(-88%) rotateX(52deg) scale(.88);
+    opacity: .16;
+  }
+  html[lang="en"] .lang-btn:hover .lang-drum::after {
+    transform: perspective(140px) translateY(1.5px) rotateX(-8deg) scale(1);
+  }
+}
+html[lang="en"] .lang-drum::before {
+  transform: perspective(140px) translateY(-105%) rotateX(62deg) scale(.86);
+  opacity: 0;
+}
+html[lang="en"] .lang-drum::after {
+  transform: perspective(140px) translateY(0) rotateX(0deg) scale(1);
+  opacity: 1;
+}
+
 /* ── 2. 全局超弥散星云底景 + 星空画布 ── */
 .scene {
   background: transparent;

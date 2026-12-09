@@ -235,7 +235,12 @@
 
     var langBtn = $("#langBtn");
     /* 按钮显示「可切换到的目标语言」，与 blog 的 langBtn 同一约定 */
-    if (langBtn) langBtn.textContent = lang === "en" ? "中" : "EN";
+    if (langBtn) {
+      var lbl = lang === "en" ? "中" : "EN";
+      var sr = langBtn.querySelector(".lang-sr");
+      if (sr) sr.textContent = lbl;
+      else langBtn.textContent = lbl;
+    }
 
     updateClock();
 
