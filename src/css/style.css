@@ -1245,22 +1245,31 @@ html[lang="en"] .foot-name {
    ★ 视觉语言对齐现有控件：圆角用 --r-sm、描边用 --line-rgb、
      字族用 --f-cn、阴影用 --shadow-rest。
    --------------------------------------------------------- */
-.visits {
+.visits-mon {
   position: fixed;
   left: 14px;
   bottom: 14px;
-  z-index: 20;                 /* 高于卡片(1/2)，低于「关于」弹窗(100) */
+  z-index: 25;                 /* 与 .net-mon 同层，高于卡片(1/2)，低于弹窗(100) */
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(100vw - 28px);
+  pointer-events: none;
+}
+.visits-mon[hidden] { display: none; }
 
+.visits {
+  position: relative;
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: .45em;
 
-  padding: 6px 11px 6px 9px;
-  border: 1px solid rgba(var(--line-rgb), .10);
-  border-radius: 999px;        /* 胶囊 —— 与 .contact-btn 的圆角语言一致 */
-  background: rgba(var(--bg-2-rgb), .72);
+  padding: 6px 10px 6px 9px;
+  border: 1px solid rgba(var(--line-rgb), .12);
+  border-radius: 999px;        /* 胶囊 —— 与 .net-pill 的圆角语言一致 */
+  background: rgba(var(--bg-2-rgb), .74);
 
-  /* 毛玻璃：与「关于」弹窗同款处理。加 -webkit- 前缀兜底（Safari）。 */
+  /* 毛玻璃：与 .net-pill / 弹窗同款处理。加 -webkit- 前缀兜底（Safari）。 */
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   box-shadow: var(--shadow-rest);
@@ -1268,24 +1277,32 @@ html[lang="en"] .foot-name {
   font-family: var(--f-cn);
   font-size: .72rem;
   letter-spacing: .04em;
+  line-height: 1.2;
   color: rgb(var(--fg-alt-rgb));
   white-space: nowrap;
 
-  /* 不进 Tab 序列、不挡点击：它是纯展示信息，不是控件。
-     ⚠️ 与「不挡住内容」直接相关 —— pointer-events:none 之后，
-        即使它视觉上压在某个链接上，鼠标事件也会**穿透**到下面的链接上。
-        也就是说「视觉重叠」不再等于「不可点」。（探针有断言验这条。） */
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   user-select: none;
 
   opacity: 1;
-  /* 只过渡透明度 —— 位置由 position:fixed 钉死，不做位移动画
-     （曾经有过 bottom 过渡，那是「抬升让位」时代的东西，已移除） */
-  transition: opacity .22s var(--ease);
+  transition: opacity .22s var(--ease), transform .2s var(--ease), border-color .2s ease, color .2s ease, background .2s ease;
 }
 
-/* 兼容：旧版用 .is-off 淡出，现在改成「抬升让位」（见 app.js）。
-   保留这条是为了万一别处还在打这个类时不至于没样式 —— 但它不再是主路径。 */
+.visits:hover,
+.visits:focus-visible {
+  transform: translateY(-1px);
+  border-color: rgba(var(--line-rgb), .28);
+  color: rgb(var(--fg-rgb));
+  outline: none;
+}
+
+.visits-mon.is-open .visits {
+  border-color: rgba(var(--line-rgb), .26);
+  background: rgba(var(--bg-2-rgb), .86);
+}
+
+/* 兼容：旧版 .is-off 淡出类保留 */
 .visits.is-off { opacity: 0; }
 
 .visits .ico {
@@ -1297,6 +1314,7 @@ html[lang="en"] .foot-name {
 .visits .ico svg {
   width: 100%;
   height: 100%;
+  display: block;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.5;
@@ -1304,7 +1322,18 @@ html[lang="en"] .foot-name {
   stroke-linejoin: round;
 }
 
-/* 数字用衬线（与时钟、脚注同族），等宽数字避免逐位跳动 */
+.visits-chev {
+  width: 11px !important;
+  height: 11px !important;
+  margin-left: 1px;
+  opacity: .72;
+  transition: transform .3s var(--ease), opacity .2s ease;
+}
+.visits:hover .visits-chev,
+.visits-mon.is-open .visits-chev { opacity: 1; }
+.visits-mon.is-open .visits-chev { transform: rotate(180deg); }
+
+/* 数字用等宽 tabular-nums 避免逐位跳动 */
 .visits-num {
   font-family: var(--f-cn);
   font-weight: 500;
@@ -1318,31 +1347,210 @@ html[lang="en"] .foot-name {
 /* 今日新增：更弱一档，作为「次要信息」跟在后面 */
 .visits-today {
   color: rgb(var(--fg-weak-rgb));
-  /* 原来这里还有 opacity: .72 —— 它把 --fg-weak 再压一档，
-     实测 dark 2.91 / light 2.72，任何 token 都救不回来。
-     层次改由 font-size(.94em) + 「+N」前缀表达即可。 */
   font-size: .94em;
 }
 .visits-today:empty { display: none; }
 
-/* 窄屏：改为静态流居中落在页脚下方，彻底避免滚动中段压住卡片行文字（如 xicons） */
-@media (max-width: 620px) {
-  .visits {
-    position: static;
-    display: inline-flex;
-    margin: 0 auto 24px;
-    padding: 5px 11px 5px 10px;
-    font-size: .72rem;
-    gap: .4em;
-  }
-  .visits.is-off { opacity: 1; }
-  /* 手机上「今日 +N」省掉 —— 横向空间紧张，且当日数字在手机上意义弱 */
-  .visits-today { display: none; }
+/* ★ 2026-12-10 横向向右铺开的站群访客展开条（CSS Grid 0fr → 1fr 丝滑展宽） */
+.visits-rail {
+  display: grid;
+  grid-template-columns: 0fr;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: 0;
+  opacity: 0;
+  transform: translateX(-8px);
+  pointer-events: none;
+  transition:
+    grid-template-columns .36s var(--ease),
+    margin-left .36s var(--ease),
+    opacity .24s ease,
+    transform .36s var(--ease);
+}
+.visits-mon.is-open .visits-rail {
+  grid-template-columns: 1fr;
+  margin-left: 8px;
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
 }
 
-/* 降低动效偏好：不做位移动画，只保留透明度 */
+.visits-rail-clip {
+  overflow: hidden;
+  min-width: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--line-rgb), .14);
+  background: rgba(var(--bg-2-rgb), .86);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .44);
+}
+.visits-mon:not(.is-open) .visits-rail-clip {
+  border-color: transparent;
+  box-shadow: none;
+}
+html[data-theme="light"] .visits-rail-clip {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .14);
+}
+
+.visits-rail-inner {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 5px 2px 3px;
+  font-family: var(--f-cn);
+  white-space: nowrap;
+}
+
+.visits-rail-list {
+  display: inline-flex;
+  align-items: center;
+}
+
+.vc-item {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: rgb(var(--fg-alt-rgb));
+  font-size: .72rem;
+  line-height: 1.2;
+  letter-spacing: .03em;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity .22s ease,
+    transform .28s var(--ease),
+    background .18s ease,
+    color .18s ease;
+}
+.visits-mon.is-open .vc-item {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: calc(var(--i, 0) * 32ms), calc(var(--i, 0) * 32ms), 0ms, 0ms;
+}
+.vc-item + .vc-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 11px;
+  background: rgba(var(--line-rgb), .12);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.vc-item:hover,
+.vc-item:focus-visible {
+  background: rgba(var(--line-rgb), .08);
+  color: rgb(var(--fg-rgb));
+  outline: none;
+}
+.vc-name {
+  color: rgba(var(--fg-rgb), .74);
+  transition: color .18s ease;
+}
+.vc-item:hover .vc-name,
+.vc-item:focus-visible .vc-name {
+  color: rgb(var(--fg-rgb));
+}
+.vc-num {
+  font-weight: 500;
+  font-size: .74rem;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--fg-rgb));
+}
+.vc-today {
+  font-size: .68rem;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--fg-weak-rgb));
+}
+
+.visits-refresh {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--fg-weak-rgb));
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background .18s ease, color .18s ease;
+}
+.visits-refresh::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  width: 1px;
+  height: 11px;
+  background: rgba(var(--line-rgb), .12);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.visits-refresh:hover,
+.visits-refresh:focus-visible {
+  background: rgba(var(--line-rgb), .10);
+  color: rgb(var(--fg-rgb));
+  outline: none;
+}
+.visits-refresh .ico {
+  width: 12px;
+  height: 12px;
+}
+.visits-refresh .ico svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes visitsSpin { to { transform: rotate(360deg); } }
+.visits-refresh.is-spinning .ico {
+  animation: visitsSpin .7s linear infinite;
+}
+
+/* 窄屏：左下角与 .net-mon 垂直对齐，展开条横向向右铺开且可在剩余视口内轻滑，零页面溢出 */
+@media (max-width: 760px) {
+  .visits-mon {
+    left: 10px;
+    bottom: 10px;
+    max-width: calc(100vw - 20px);
+  }
+  .visits {
+    padding: 5px 9px 5px 8px;
+    font-size: .70rem;
+    gap: .38em;
+  }
+  .visits-today { display: none; }
+  .visits-mon.is-open .visits-rail {
+    margin-left: 6px;
+  }
+  .visits-rail-clip {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .visits-rail-clip::-webkit-scrollbar { display: none; }
+  .visits-rail-inner { padding: 1px 4px 1px 2px; }
+  .vc-item { padding: 3px 8px; font-size: .70rem; }
+}
+
+/* 降低动效偏好 */
 @media (prefers-reduced-motion: reduce) {
-  .visits { transition: opacity .15s linear; }
+  .visits, .visits-rail, .visits-chev, .vc-item { transition: opacity .15s linear; }
+  .visits-refresh.is-spinning .ico { animation: none; }
 }
 
 /* ---------------------------------------------------------
@@ -3125,7 +3333,7 @@ html[data-theme="light"] .foot.meteor-sky { background: transparent; border: 0; 
 .net-row[data-state="offline"] .net-row-val { color: rgb(var(--fg-weak-rgb)); }
 
 @media (max-width: 760px) {
-  .net-mon { bottom: 48px; }
+  .net-mon { left: 10px; bottom: 48px; }
   .net-pill { padding: 5px 10px 5px 8px; font-size: .72rem; }
 }
 

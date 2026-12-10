@@ -360,6 +360,7 @@
     if (isUnlocked()) document.documentElement.setAttribute("data-gis", "on");
     else document.documentElement.removeAttribute("data-gis");
     if (typeof refreshClusters === "function") refreshClusters();
+    try { document.dispatchEvent(new CustomEvent("uv:unlock")); } catch (e) {}
   }
   applyUnlock();
 
@@ -855,33 +856,140 @@
            「查询失败」渲染成「今天一位访客都没有」。所以判据里加了 `d.ok`。
        服务端也同时返回了失败状态码（两道防线），见 worker/index.js。
      --------------------------------------------------------- */
+  var visitsMon = $("#visitsMon");
   var visitsEl = $("#visits");
 
   if (visitsEl) {
     var $total = $("#visits-total");
     var $label = $("#visits-label");
     var $today = $("#visits-today");
+    var visitsRail = $("#visitsRail");
+    var visitsRailList = $("#visitsRailList");
+    var visitsRefresh = $("#visitsRefresh");
     var lastVisits = null;
+    var clusterVisits = null;
+    var clusterLoading = false;
+
+    function visitTargets() {
+      var isEn = document.documentElement.lang === "en";
+      var list = [
+        { key: "blog", url: BLOG,  label: isEn ? "Photo Blog" : "摄影博客" },
+        { key: "gear", url: GEAR,  label: isEn ? "Gear Index" : "器材筛选库" },
+        { key: "2048", url: G2048, label: isEn ? "2048 Game"  : "2048 小游戏" },
+        { key: "osu",  url: OSU,   label: isEn ? "osu! Lab"   : "osu! 音游工具" }
+      ];
+      if (document.documentElement.getAttribute("data-gis") === "on") {
+        list.push({ key: "gis", url: "https://gis.qxtime.dev/", label: isEn ? "GIS Guide" : "GIS 学习指南" });
+      }
+      return list;
+    }
 
     function renderVisits(d) {
       if (!d || typeof d.total !== "number") return;
       /* ⚠️ 必须同时判 `d.ok`：接口在 KV 故障时会**照旧返回 JSON**（带 ok:false
          与三个 0 值），若只看 total 是不是数字，就会把「查询失败」当成
-         「今天真的一位访客都没有」渲染出来 —— 那是编数字。
-         服务端现在也同时返回 503，两道防线都要有：状态码挡住大多数，
-         ok 标志挡住「200 但业务失败」这类漏网。 */
+         「今天真的一位访客都没有」渲染出来 —— 那是编数字。 */
       if (d.ok === false) return;
-      /* 千分位：数字大了更好读。toLocaleString 在 Worker/浏览器都可用。 */
       $total.textContent = d.total.toLocaleString("en-US");
-      /* 今日新增只在「今天确实有人来过」时显示，且不喧宾夺主 */
       var lang = document.documentElement.lang === "en" ? "en" : "zh";
       $today.textContent = d.today > 0
         ? (lang === "en" ? " · " + d.today + " today" : " · 今日 " + d.today)
         : "";
+      if (visitsMon) visitsMon.hidden = false;
       visitsEl.hidden = false;
       visitsEl.setAttribute("title", visitsEl.getAttribute(
         lang === "en" ? "data-en-title" : "data-zh-title") || "");
+      if (visitsRefresh) {
+        visitsRefresh.setAttribute("title", visitsRefresh.getAttribute(
+          lang === "en" ? "data-en-title" : "data-zh-title") || "");
+      }
     }
+
+    function renderClusterVisits() {
+      if (!visitsRailList) return;
+      var isEn = document.documentElement.lang === "en";
+      var targets = visitTargets();
+      visitsRailList.innerHTML = targets.map(function (item, idx) {
+        var s = clusterVisits && clusterVisits[item.key];
+        var numTxt = clusterLoading && !s
+          ? "…"
+          : (s && typeof s.total === "number" ? s.total.toLocaleString("en-US") : "—");
+        var todayTxt = s && s.today > 0
+          ? '<span class="vc-today">+' + s.today.toLocaleString("en-US") + "</span>"
+          : "";
+        var tip = s && typeof s.total === "number"
+          ? (isEn
+              ? item.label + " · " + s.total + " visits" + (s.today > 0 ? " (" + s.today + " today)" : "")
+              : item.label + " · " + s.total + " 位访客" + (s.today > 0 ? "（今日 " + s.today + "）" : ""))
+          : item.label;
+        return (
+          '<a class="vc-item" href="' + item.url + '" style="--i:' + idx + '" title="' + tip + '">' +
+            '<span class="vc-name">' + item.label + "</span>" +
+            '<span class="vc-num">' + numTxt + "</span>" +
+            todayTxt +
+          "</a>"
+        );
+      }).join("");
+    }
+
+    function loadClusterVisits() {
+      var hasGis = document.documentElement.getAttribute("data-gis") === "on";
+      var url = "/api/visits?cluster=1" + (hasGis ? "&gis=1" : "") + "&t=" + Date.now();
+      clusterLoading = true;
+      if (visitsRefresh) visitsRefresh.classList.add("is-spinning");
+      renderClusterVisits();
+      return fetch(url, {
+        method: "GET",
+        cache: "no-store",
+        headers: { "accept": "application/json" }
+      })
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error("HTTP " + r.status)); })
+        .then(function (d) {
+          if (!d || d.ok === false || !d.sites) return Promise.reject(new Error("bad cluster payload"));
+          clusterVisits = d.sites;
+          if (typeof d.total === "number") {
+            lastVisits = d;
+            renderVisits(d);
+          }
+        })
+        .catch(function () {
+          /* 查询失败时不编数字，保留上次有效值或显示「—」 */
+        })
+        .then(function () {
+          clusterLoading = false;
+          if (visitsRefresh) visitsRefresh.classList.remove("is-spinning");
+          renderClusterVisits();
+        });
+    }
+
+    function setVisitsOpen(open) {
+      if (!visitsMon) return;
+      visitsMon.classList.toggle("is-open", open);
+      visitsEl.setAttribute("aria-expanded", String(open));
+      if (visitsRail) visitsRail.setAttribute("aria-hidden", String(!open));
+      if (open) loadClusterVisits();
+    }
+
+    visitsEl.addEventListener("click", function (ev) {
+      ev.stopPropagation();
+      setVisitsOpen(!visitsMon.classList.contains("is-open"));
+    });
+    if (visitsRefresh) {
+      visitsRefresh.addEventListener("click", function (ev) {
+        ev.stopPropagation();
+        loadClusterVisits();
+      });
+    }
+    document.addEventListener("click", function (ev) {
+      if (!visitsMon || !visitsMon.classList.contains("is-open")) return;
+      if (ev.target && ev.target.closest && ev.target.closest("#visitsMon")) return;
+      setVisitsOpen(false);
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && visitsMon && visitsMon.classList.contains("is-open")) {
+        setVisitsOpen(false);
+      }
+    });
 
     function loadVisits() {
       fetch("/api/visits", {
@@ -900,40 +1008,18 @@
         .catch(function () {
           /* 接口不可用（本地 file:// 预览、KV 抖动）→ 保持 hidden。
              不编数字、不显示占位符。 */
-          visitsEl.hidden = true;
+          if (visitsMon) visitsMon.hidden = true;
         });
     }
 
-    /* 语言切换时重渲染（"位访客" 这个 label 走 data-zh/data-en，
-       但「今日 N」是 JS 拼的，要跟着切） */
+    /* 语言切换 / 神秘码解锁时同步重渲染 */
     document.addEventListener("uv:lang", function () {
       if (lastVisits) renderVisits(lastVisits);
+      if (visitsMon && visitsMon.classList.contains("is-open")) renderClusterVisits();
     });
-
-    /* ★ 2026-10-11 改：**彻底移除抬升逻辑**，让徽标真正钉死在屏幕左下角。
-
-       作者原话：「访问人数是固定在我们视角的，而不是网页上，
-       相当于它不是网页上面的元素，而是我们滑动时在屏幕上的元素」。
-
-       前一版做的是「与页脚重叠时抬起来让位」—— 那让徽标在滚动中**飘移了 136px**
-       （实测 scrollY 0→136 时视口 top 从 823 走到 687）。
-       那满足「不挡页脚」，但违背了「固定在我们视角」这个更本质的要求：
-       用户要的是**屏幕上不动的元素**，不是「会自己找空位的元素」。
-
-       现在的取舍（明确写出来，便于以后回看）：
-         · 徽标完全固定 → 滚到底时它会盖住页脚的一角
-         · 但 `pointer-events:none` 让它**不吃点击**，页脚上的链接照样可点
-         · 而且它只盖住页脚**文字的左端一小块**（左侧联系方式是图标+文字，
-           右下角的落款「universe / 憩想 · 个人站群总入口」不受影响）
-       即：用「视觉上轻微重叠页脚左角」换「屏幕上绝对不动」——这正是作者要的。
-
-       ⚠️ 历史（别再走回头路）：抬升逻辑前后改过三版，
-          v1「页脚可见就隐藏」→ 1440×900 下永远隐藏（文档高 1036 < 视口？ 否，
-             是页脚 footTop=869 一直落在视窗内）；
-          v2「按当前矩形算」→ 自我累加，71→83→126→30px 来回跳；
-          v3 闭式解 → 数值稳定了，但**方向本身就错**（它让元素跟着内容走）。
-          教训：先确认「要求到底是固定还是自适应」，再动手写。 */
-    /* 无 JS 参与：位置完全由 CSS 的 .visits{position:fixed} 决定。 */
+    document.addEventListener("uv:unlock", function () {
+      if (visitsMon && visitsMon.classList.contains("is-open")) loadClusterVisits();
+    });
 
     loadVisits();
   }

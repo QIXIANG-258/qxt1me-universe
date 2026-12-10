@@ -60,7 +60,7 @@
     <link rel="preload" href="fonts/qx-serif-semibold-uv.woff2" as="font" type="font/woff2" crossorigin />
     <!-- 自托管字体声明 -->
     <link rel="stylesheet" href="css/fonts.css?v=ac28c564ea" />
-    <link rel="stylesheet" href="css/style.css?v=d798e0ebe0" />
+    <link rel="stylesheet" href="css/style.css?v=b8b7f31d15" />
     <!-- 站点图标（2026-10-07）：源图是一张光圈/快门线稿。
          ⚠️ 图标**自带深色圆角底**（站点暖黑 #0f0f0f）+ 暖白线稿 ——
             不能做「透明底 + 深色线」，否则浏览器深色主题的标签栏上会看不见
@@ -521,18 +521,37 @@
       </button>
     </div>
 
-    <div class="visits" id="visits" hidden
-         role="status" aria-live="polite"
-         data-zh-title="访客记录 · 每日去重" data-en-title="Visitors · deduped daily">
-      <i class="ico" aria-hidden="true">
-        <svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
-      </i>
-      <span class="visits-num" id="visits-total">—</span>
-      <span class="visits-label" id="visits-label"
-            data-zh="位访客" data-en="visits">位访客</span>
-      <span class="visits-today" id="visits-today"></span>
+    <div class="visits-mon" id="visitsMon" hidden>
+      <button type="button" class="visits" id="visits"
+              aria-expanded="false" aria-controls="visitsRail"
+              data-zh-title="点击展开各站访客 · 每日去重" data-en-title="Click for cluster visitors · deduped daily">
+        <i class="ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </i>
+        <span class="visits-num" id="visits-total">—</span>
+        <span class="visits-label" id="visits-label"
+              data-zh="位访客" data-en="visits">位访客</span>
+        <span class="visits-today" id="visits-today"></span>
+        <i class="ico visits-chev" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
+        </i>
+      </button>
+      <div class="visits-rail" id="visitsRail" role="region" aria-label="站群访客 / Cluster visitors" aria-hidden="true">
+        <div class="visits-rail-clip">
+          <div class="visits-rail-inner">
+            <div class="visits-rail-list" id="visitsRailList"></div>
+            <button type="button" class="visits-refresh" id="visitsRefresh"
+                    aria-label="刷新各站访客 / Refresh cluster visitors"
+                    data-zh-title="刷新" data-en-title="Refresh">
+              <i class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg>
+              </i>
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <script src="js/app.js?v=ec5c8c350e"></script>
+    <script src="js/app.js?v=7d9b3e6422"></script>
   </body>
 </html>

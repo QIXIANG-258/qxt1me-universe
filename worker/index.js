@@ -74,7 +74,34 @@ async function ipHash(ip) {
   return h.toString(36);
 }
 
-function json(obj, status) {
+const CLUSTER_SITES = {
+  blog: "https://blog.qxtime.dev",
+  gear: "https://gear.qxtime.dev",
+  "2048": "https://2048.qxtime.dev",
+  osu: "https://osu.qxtime.dev",
+  gis: "https://gis.qxtime.dev",
+};
+
+const ALLOWED_ORIGINS = new Set([
+  "https://universe.qxtime.dev",
+  ...Object.values(CLUSTER_SITES),
+]);
+
+function corsHeaders(request) {
+  const origin = request.headers.get("Origin");
+  if (!origin || !ALLOWED_ORIGINS.has(origin)) return {};
+  const h = {
+    "access-control-allow-origin": origin,
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "vary": "Origin",
+  };
+  if (origin !== "https://universe.qxtime.dev") {
+    h["cross-origin-resource-policy"] = "cross-origin";
+  }
+  return h;
+}
+
+function json(obj, status, extraHeaders) {
   return new Response(JSON.stringify(obj), {
     status: status || 200,
     headers: {
@@ -82,6 +109,7 @@ function json(obj, status) {
       /* 计数接口绝不能被缓存 —— 否则第二个访客看到的是第一个人的数字。
          用 no-store 而不是 no-cache：后者仍可能被 CDN 缓存后回源验证。 */
       "cache-control": "no-store",
+      ...(extraHeaders || {}),
     },
   });
 }
@@ -97,6 +125,22 @@ async function readCounts(env, date) {
     today: parseInt(today || "0", 10),
     days: parseInt(days || "0", 10),
   };
+}
+
+/* 兄弟站计数：每站单键 JSON（site:<key>），读取仅 1 次 KV、写入仅 2 次（数据+去重），
+   跨日自动将 today 归零而不堆积历史日期键。 */
+async function readSiteCounts(env, site, date) {
+  const raw = await env.UV_VISITS.get("site:" + site);
+  if (!raw) return { total: 0, today: 0, days: 0 };
+  try {
+    const d = JSON.parse(raw);
+    const total = parseInt(d.total || 0, 10) || 0;
+    const days = parseInt(d.days || 0, 10) || 0;
+    const today = d.date === date ? (parseInt(d.today || 0, 10) || 0) : 0;
+    return { total, today, days };
+  } catch (_) {
+    return { total: 0, today: 0, days: 0 };
+  }
 }
 
 async function probeSite(url) {
@@ -143,20 +187,95 @@ export default {
       return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not found", { status: 404 });
     }
 
+    const cors = corsHeaders(request);
+
+    if (request.method === "OPTIONS") {
+      if (!cors["access-control-allow-origin"]) {
+        return json({ ok: false, error: "forbidden origin" }, 403);
+      }
+      return new Response(null, { status: 204, headers: { ...cors, "access-control-max-age": "86400" } });
+    }
+
     const now = Date.now();
     const date = localDate(now);
+    const siteParam = (url.searchParams.get("site") || "").trim().toLowerCase();
 
-    /* 只读：不累加（轮询/复核用） */
+    /* 只读：不累加（轮询 / 复核 / 站群横展面板用） */
     if (request.method === "GET") {
+      if (url.searchParams.get("cluster") === "1") {
+        try {
+          const keys = ["blog", "gear", "2048", "osu"];
+          if (url.searchParams.get("gis") === "1") keys.push("gis");
+          const [uv, ...others] = await Promise.all([
+            readCounts(env, date),
+            ...keys.map((k) => readSiteCounts(env, k, date)),
+          ]);
+          const sites = { universe: uv };
+          keys.forEach((k, i) => { sites[k] = others[i]; });
+          return json({ ok: true, date: date, ...uv, counted: false, sites }, 200, cors);
+        } catch (e) {
+          return json({ ok: false, date: date, error: "kv unavailable" }, 503, cors);
+        }
+      }
+      if (siteParam && siteParam !== "universe") {
+        if (!CLUSTER_SITES[siteParam]) {
+          return json({ ok: false, error: "unknown site" }, 400, cors);
+        }
+        try {
+          const sc = await readSiteCounts(env, siteParam, date);
+          return json({ ok: true, site: siteParam, date: date, ...sc, counted: false }, 200, cors);
+        } catch (e) {
+          return json({ ok: false, site: siteParam, date: date, error: "kv unavailable" }, 503, cors);
+        }
+      }
       const c = await readCounts(env, date);
-      return json({ ok: true, date: date, ...c, counted: false });
+      return json({ ok: true, date: date, ...c, counted: false }, 200, cors);
     }
 
     if (request.method !== "POST") {
-      return json({ ok: false, error: "method not allowed" }, 405);
+      return json({ ok: false, error: "method not allowed" }, 405, cors);
     }
 
-    /* 取客户端 IP：Cloudflare 提供 CF-Connecting-IP */
+    /* 兄弟站上报：严格校验 Origin 必须与声明的 site 域名一一对应，防止外部站刷数 */
+    if (siteParam && siteParam !== "universe") {
+      const expectOrigin = CLUSTER_SITES[siteParam];
+      if (!expectOrigin) {
+        return json({ ok: false, error: "unknown site" }, 400, cors);
+      }
+      const reqOrigin = request.headers.get("Origin") || "";
+      if (reqOrigin !== expectOrigin) {
+        return json({ ok: false, error: "forbidden origin" }, 403, cors);
+      }
+      const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+      const seenKey = "seen:" + siteParam + ":" + date + ":" + (await ipHash(ip));
+      let counted = false;
+      try {
+        const already = await env.UV_VISITS.get(seenKey);
+        if (!already) {
+          const cur = await readSiteCounts(env, siteParam, date);
+          const next = {
+            total: cur.total + 1,
+            today: cur.today + 1,
+            days: cur.today === 0 ? cur.days + 1 : cur.days,
+            date: date,
+          };
+          await Promise.all([
+            env.UV_VISITS.put("site:" + siteParam, JSON.stringify(next)),
+            env.UV_VISITS.put(seenKey, "1", {
+              expirationTtl: secondsUntilLocalMidnight(now),
+            }),
+          ]);
+          counted = true;
+          return json({ ok: true, site: siteParam, date: date, total: next.total, today: next.today, days: next.days, counted: true }, 200, cors);
+        }
+        const c = await readSiteCounts(env, siteParam, date);
+        return json({ ok: true, site: siteParam, date: date, ...c, counted: false }, 200, cors);
+      } catch (e) {
+        return json({ ok: false, site: siteParam, date: date, counted: counted, error: "kv unavailable" }, 503, cors);
+      }
+    }
+
+    /* universe 主站计数（保持原键结构 total / <YYYY-MM-DD> / days / seen:<date>:<h> 不变） */
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     const seenKey = "seen:" + date + ":" + (await ipHash(ip));
 
@@ -186,7 +305,7 @@ export default {
          渲染出来 —— 那就成了编数字，与「不编造数字」的承诺相反。
          5xx 让它走 catch 分支：徽标保持隐藏。 */
       const c = await readCounts(env, date).catch(() => ({ total: 0, today: 0, days: 0 }));
-      return json({ ok: false, date: date, ...c, counted: false, error: "kv unavailable" }, 503);
+      return json({ ok: false, date: date, ...c, counted: false, error: "kv unavailable" }, 503, cors);
     }
 
     /* 读回最新计数。⚠️ 这一步**不能**省掉 catch —— 前面写成功了但读失败时，
@@ -196,8 +315,8 @@ export default {
     try {
       c = await readCounts(env, date);
     } catch (e) {
-      return json({ ok: false, date: date, counted: counted, error: "kv unavailable" }, 503);
+      return json({ ok: false, date: date, counted: counted, error: "kv unavailable" }, 503, cors);
     }
-    return json({ ok: true, date: date, ...c, counted: counted });
+    return json({ ok: true, date: date, ...c, counted: counted }, 200, cors);
   },
 };
