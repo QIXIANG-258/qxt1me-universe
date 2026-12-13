@@ -60,7 +60,7 @@
     <link rel="preload" href="fonts/qx-serif-semibold-uv.woff2" as="font" type="font/woff2" crossorigin />
     <!-- 自托管字体声明 -->
     <link rel="stylesheet" href="css/fonts.css?v=ac28c564ea" />
-    <link rel="stylesheet" href="css/style.css?v=b8b7f31d15" />
+    <link rel="stylesheet" href="css/style.css?v=c14b713c3a" />
     <!-- 站点图标（2026-10-07）：源图是一张光圈/快门线稿。
          ⚠️ 图标**自带深色圆角底**（站点暖黑 #0f0f0f）+ 暖白线稿 ——
             不能做「透明底 + 深色线」，否则浏览器深色主题的标签栏上会看不见
@@ -434,6 +434,41 @@
         </a>
         </div>
       </nav>
+
+      <nav class="container social-container cloud-container cluster" id="clusterCloud" data-cluster="cloud" aria-labelledby="cloudTitle">
+        <button type="button" class="cluster-core" aria-expanded="false" aria-controls="satCloud">
+          <span class="neb-cloud c1" aria-hidden="true"></span>
+          <span class="neb-cloud c2" aria-hidden="true"></span>
+          <video class="neb-cloud neb-vid" autoplay loop muted playsinline preload="auto" poster="img/nebula/cloud.webp" aria-hidden="true">
+            <source src="media/nebula/cloud.webm" type="video/webm">
+            <source src="media/nebula/cloud.mp4" type="video/mp4">
+          </video>
+          <span class="cluster-dots" aria-hidden="true"></span>
+          <h2 id="cloudTitle">
+            <i class="ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M6.8 18.5h10.7a3.8 3.8 0 0 0 .55-7.56A5.4 5.4 0 0 0 7.5 9.1 3.7 3.7 0 0 0 6.8 18.5z"/></svg>
+            </i>
+            <span data-zh="云计算笔记本" data-en="Cloud Notebooks">云计算笔记本</span>
+          </h2>
+          <span class="cluster-count" data-count-for="cloud"></span>
+        </button>
+        <div class="sat-field" id="satCloud">
+        <a href="https://colab.research.google.com/github/QIXIANG-258/qxt1me-osu/blob/main/colab/mapperatorinator_qxtime.ipynb" target="_blank" rel="noopener">
+          <i class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><circle class="dot" cx="12" cy="12" r="1.2"/></svg>
+          </i>
+          <span data-zh="osu! AI 制谱笔记本" data-en="osu! AI Beatmap Colab">osu! AI 制谱笔记本</span>
+          <span class="hint" data-zh="Colab GPU · Mapperatorinator v32 多模式" data-en="Colab GPU · Mapperatorinator v32 multi-mode">Colab GPU · Mapperatorinator v32 多模式</span>
+        </a>
+        <a href="https://colab.research.google.com/github/QIXIANG-258/qxt1me-ai-draw/blob/main/colab/ai_draw_studio_qxtime.ipynb" target="_blank" rel="noopener">
+          <i class="ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>
+          </i>
+          <span data-zh="AI 绘画工作流笔记本" data-en="AI Draw Studio Colab">AI 绘画工作流笔记本</span>
+          <span class="hint" data-zh="Colab GPU · Anima / MOSS / Krea / Qwen / FLUX" data-en="Colab GPU · Anima / MOSS / Krea / Qwen / FLUX">Colab GPU · Anima / MOSS / Krea / Qwen / FLUX</span>
+        </a>
+        </div>
+      </nav>
         </div>
         <p class="cosmos-tip" id="cosmosTip" data-zh="点击任意星团展开卫星" data-en="Click a star cluster to unfold its satellites">点击任意星团展开卫星</p>
       </div>
@@ -552,6 +587,6 @@
       </div>
     </div>
 
-    <script src="js/app.js?v=7d9b3e6422"></script>
+    <script src="js/app.js?v=331ce568ec"></script>
   </body>
 </html>

@@ -1066,16 +1066,17 @@
   var activeCluster = null;
   var driftReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // 固定星云系构图：三团星云呈不对称深空星系三角排布（相对 .boards 中心）
+  // 固定星云系构图：四团星云呈不对称深空星系菱形排布（相对 .boards 中心）
   function getSystemPositions() {
     var bw = (boardsEl && boardsEl.clientWidth) ? boardsEl.clientWidth : Math.min(1180, window.innerWidth || 1280);
     var bh = (boardsEl && boardsEl.clientHeight) ? boardsEl.clientHeight : 540;
     var rx = Math.min(350, Math.max(220, bw * 0.305));
     var ry = Math.min(126, Math.max(76, bh * 0.21));
     return [
-      { x: -rx,        y: -ry * 0.42 }, // sites（蟹状星云 · 主星云）
-      { x: rx * 0.05,  y:  ry * 0.88 }, // ext（螺旋星云 · 中下伴星云）
-      { x: rx * 0.98,  y: -ry * 0.56 }  // git（玫瑰星云 · 右上伴星云）
+      { x: -rx * 0.98, y: -ry * 0.62 }, // sites（蟹状星云 · 左上主星云）
+      { x: -rx * 0.24, y:  ry * 0.88 }, // ext（螺旋星云 · 左下伴星云）
+      { x:  rx * 0.98, y:  ry * 0.48 }, // git（玫瑰星云 · 右下伴星云）
+      { x:  rx * 0.36, y: -ry * 0.78 }  // cloud（翡翠星云 · 云计算笔记本 · 中上伴星云）
     ];
   }
 
@@ -1089,21 +1090,27 @@
     nebulaWebEl.setAttribute("viewBox", "0 0 " + bw + " " + bh);
     nebulaWebEl.innerHTML = "";
 
-    // 淡雅星云系外环星轨（让三团星云形成一个完整的天体系统）
+    // 淡雅星云系外环星轨（让四团星云形成一个完整的天体系统）
     var orbit = document.createElementNS(ns, "ellipse");
     orbit.setAttribute("cx", cx.toFixed(1));
-    orbit.setAttribute("cy", (cy + 8).toFixed(1));
-    orbit.setAttribute("rx", Math.min(460, bw * 0.41).toFixed(1));
-    orbit.setAttribute("ry", Math.min(205, bh * 0.37).toFixed(1));
-    orbit.setAttribute("transform", "rotate(-6 " + cx.toFixed(1) + " " + (cy + 8).toFixed(1) + ")");
+    orbit.setAttribute("cy", (cy + 6).toFixed(1));
+    orbit.setAttribute("rx", Math.min(470, bw * 0.42).toFixed(1));
+    orbit.setAttribute("ry", Math.min(208, bh * 0.38).toFixed(1));
+    orbit.setAttribute("transform", "rotate(-6 " + cx.toFixed(1) + " " + (cy + 6).toFixed(1) + ")");
     orbit.setAttribute("fill", "none");
     orbit.setAttribute("stroke", "rgba(215, 228, 255, 0.08)");
     orbit.setAttribute("stroke-width", "1");
     orbit.setAttribute("stroke-dasharray", "3 7");
     nebulaWebEl.appendChild(orbit);
 
-    // 三团星云之间的微弱引力弧线（星云系连线）
-    var pairs = [
+    // 四团星云之间的微弱引力弧线（星云系连线）
+    var pairs = p.length >= 4 ? [
+      [p[0], p[1],  0.14],
+      [p[1], p[2],  0.12],
+      [p[2], p[3],  0.14],
+      [p[3], p[0],  0.10],
+      [p[1], p[3], -0.08]
+    ] : [
       [p[0], p[1], 0.14],
       [p[1], p[2], 0.14],
       [p[0], p[2], -0.10]
@@ -1188,14 +1195,17 @@
 
   function positionActiveClusters() {
     if (window.innerWidth <= 760) return;
+    var bw = (boardsEl && boardsEl.clientWidth) ? boardsEl.clientWidth : Math.min(1180, window.innerWidth || 1280);
+    var totalDocked = Math.max(1, clusterEls.length - 1);
+    var gap = Math.min(168, Math.max(122, bw * 0.145));
     var dockIdx = 0;
     clusterEls.forEach(function (cl) {
       cl.classList.remove("is-drifting");
       if (cl === activeCluster) {
         cl.style.transform = "translate3d(0px, 28px, 0)";
       } else {
-        var dx = dockIdx === 0 ? -82 : 82;
-        cl.style.transform = "translate3d(" + dx + "px, -220px, 0)";
+        var dx = (dockIdx - (totalDocked - 1) / 2) * gap;
+        cl.style.transform = "translate3d(" + dx.toFixed(1) + "px, -220px, 0)";
         dockIdx++;
       }
     });
@@ -1213,7 +1223,13 @@
       if (on) layoutClusterSats(cl);
     });
     if (activeCluster) {
-      positionActiveClusters();
+      if (window.innerWidth <= 760 && activeCluster.scrollIntoView) {
+        setTimeout(function () {
+          try { activeCluster.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
+        }, 40);
+      } else {
+        positionActiveClusters();
+      }
     } else if (window.innerWidth > 760) {
       positionNebulaSystem();
     }
