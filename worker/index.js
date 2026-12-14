@@ -79,6 +79,7 @@ const CLUSTER_SITES = {
   gear: "https://gear.qxtime.dev",
   "2048": "https://2048.qxtime.dev",
   osu: "https://osu.qxtime.dev",
+  qmarkdownx: "https://qmarkdownx.qxtime.dev",
   gis: "https://gis.qxtime.dev",
 };
 
@@ -170,6 +171,7 @@ export default {
           ["gear", "https://gear.qxtime.dev/"],
           ["2048", "https://2048.qxtime.dev/"],
           ["osu", "https://osu.qxtime.dev/"],
+          ["qmarkdownx", "https://qmarkdownx.qxtime.dev/"],
         ];
         if (url.searchParams.get("gis") === "1") {
           targets.push(["gis", "https://gis.qxtime.dev/"]);
@@ -204,7 +206,7 @@ export default {
     if (request.method === "GET") {
       if (url.searchParams.get("cluster") === "1") {
         try {
-          const keys = ["blog", "gear", "2048", "osu"];
+          const keys = ["blog", "gear", "2048", "osu", "qmarkdownx"];
           if (url.searchParams.get("gis") === "1") keys.push("gis");
           const [uv, ...others] = await Promise.all([
             readCounts(env, date),
