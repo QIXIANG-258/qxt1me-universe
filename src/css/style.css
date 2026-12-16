@@ -2958,6 +2958,7 @@ html[data-gis="on"] #gisEntry { display: inline-flex !important; }
   gap: 72px;
   position: relative;
   z-index: 2;
+  overflow-x: clip;
 }
 html[data-theme="light"] .foot.meteor-sky { background: transparent; border: 0; }
 .meteor-head-copy {
@@ -2971,7 +2972,7 @@ html[data-theme="light"] .foot.meteor-sky { background: transparent; border: 0; 
 .meteor-head-copy .foot-note { font-size: .82rem; letter-spacing: .18em; }
 .meteor-field.foot-contact {
   width: 100%;
-  max-width: 620px;
+  max-width: 720px;
   margin-top: 12px;
   display: flex;
   flex-direction: row;
@@ -2989,8 +2990,9 @@ html[data-theme="light"] .foot.meteor-sky { background: transparent; border: 0; 
   animation: meteorHover 6.4s ease-in-out infinite;
 }
 .meteor-track.m1 { align-self: center; --m-hue: var(--neb-b); animation-delay: 0s; }
-.meteor-track.m2 { align-self: center; --m-hue: var(--neb-a); animation-delay: -2.1s; }
-.meteor-track.m3 { align-self: center; --m-hue: var(--neb-c); animation-delay: -4.2s; }
+.meteor-track.m2 { align-self: center; --m-hue: var(--neb-a); animation-delay: -1.6s; }
+.meteor-track.m3 { align-self: center; --m-hue: var(--neb-c); animation-delay: -3.2s; }
+.meteor-track.m4 { align-self: center; --m-hue: var(--neb-d); animation-delay: -4.8s; }
 @keyframes meteorHover {
   0%, 100% { transform: translate3d(0, 0, 0); }
   50%      { transform: translate3d(5px, -5px, 0); }
@@ -3123,7 +3125,8 @@ html[data-theme="light"] .foot.meteor-sky { background: transparent; border: 0; 
   .cosmos.has-active .cluster.is-active .sat-field a::before { display: none; }
 
   .foot.meteor-sky { min-height: 64vh; padding: 10vh var(--pad) 6vh; gap: 34px; }
-  .meteor-track.m1, .meteor-track.m2, .meteor-track.m3 { align-self: center; margin: 0; }
+  .meteor-field.foot-contact { gap: 18px; }
+  .meteor-track.m1, .meteor-track.m2, .meteor-track.m3, .meteor-track.m4 { align-self: center; margin: 0; }
   .meteor-tail { width: 110px; opacity: .7; }
   .meteor-pill { max-width: calc(100vw - 32px); }
   .meteor-pill .c-val.long { font-size: .82rem; word-break: break-all; }
