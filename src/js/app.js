@@ -1240,6 +1240,7 @@
   }
 
   if (cosmosEl && clusterEls.length) {
+    var nebVideos = [];
     clusterEls.forEach(function (cl) {
       var core = cl.querySelector(".cluster-core");
       if (core) {
@@ -1248,11 +1249,40 @@
           setActiveCluster(cl);
         });
       }
-      if (driftReduced) {
-        var v = cl.querySelector(".neb-vid");
-        if (v && v.pause) { v.removeAttribute("autoplay"); v.pause(); }
+      var v = cl.querySelector(".neb-vid");
+      if (v) {
+        if (driftReduced) {
+          if (v.pause) { v.removeAttribute("autoplay"); v.pause(); }
+        } else {
+          nebVideos.push(v);
+        }
       }
     });
+    if (nebVideos.length) {
+      var visibleSet = new Set(nebVideos);
+      var syncNebVideos = function () {
+        var hidden = document.hidden;
+        nebVideos.forEach(function (v) {
+          if (hidden || !visibleSet.has(v)) {
+            if (!v.paused && v.pause) v.pause();
+          } else if (v.paused && v.play) {
+            var p = v.play();
+            if (p && p.catch) p.catch(function () {});
+          }
+        });
+      };
+      if (window.IntersectionObserver) {
+        var vidIO = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) visibleSet.add(entry.target);
+            else visibleSet.delete(entry.target);
+          });
+          syncNebVideos();
+        }, { threshold: 0.05 });
+        nebVideos.forEach(function (v) { vidIO.observe(v); });
+      }
+      document.addEventListener("visibilitychange", syncNebVideos);
+    }
     positionNebulaSystem();
 
     document.addEventListener("click", function (ev) {

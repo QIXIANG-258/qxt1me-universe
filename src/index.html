@@ -57,10 +57,10 @@
 
     <!-- 首屏核心字体预加载（core 41 KB + uv 29.5 KB，跳过 299 KB 的 rest 全片） -->
     <link rel="preload" href="fonts/qx-serif-semibold-core.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="fonts/qx-serif-semibold-uv.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/qx-serif-semibold-uv.woff2?v=46e7615db7" as="font" type="font/woff2" crossorigin />
     <!-- 自托管字体声明 -->
-    <link rel="stylesheet" href="css/fonts.css?v=ac28c564ea" />
-    <link rel="stylesheet" href="css/style.css?v=d332d414e7" />
+    <link rel="stylesheet" href="css/fonts.css?v=c5623db5c3" />
+    <link rel="stylesheet" href="css/style.css?v=33fadf39d9" />
     <!-- 站点图标（2026-10-07）：源图是一张光圈/快门线稿。
          ⚠️ 图标**自带深色圆角底**（站点暖黑 #0f0f0f）+ 暖白线稿 ——
             不能做「透明底 + 深色线」，否则浏览器深色主题的标签栏上会看不见
@@ -278,9 +278,9 @@
         <button type="button" class="cluster-core" aria-expanded="false" aria-controls="satSites">
           <span class="neb-cloud c1" aria-hidden="true"></span>
           <span class="neb-cloud c2" aria-hidden="true"></span>
-          <video class="neb-cloud neb-vid" autoplay loop muted playsinline preload="auto" poster="img/nebula/sites.webp" aria-hidden="true">
-            <source src="media/nebula/sites.webm" type="video/webm">
+          <video class="neb-cloud neb-vid" autoplay loop muted playsinline preload="metadata" poster="img/nebula/sites.webp" aria-hidden="true">
             <source src="media/nebula/sites.mp4" type="video/mp4">
+            <source src="media/nebula/sites.webm" type="video/webm">
           </video>
           <span class="cluster-dots" aria-hidden="true"></span>
           <h2 id="sitesTitle">
@@ -341,9 +341,9 @@
         <button type="button" class="cluster-core" aria-expanded="false" aria-controls="satExt">
           <span class="neb-cloud c1" aria-hidden="true"></span>
           <span class="neb-cloud c2" aria-hidden="true"></span>
-          <video class="neb-cloud neb-vid" autoplay loop muted playsinline preload="auto" poster="img/nebula/ext.webp" aria-hidden="true">
-            <source src="media/nebula/ext.webm" type="video/webm">
+          <video class="neb-cloud neb-vid" autoplay loop muted playsinline preload="metadata" poster="img/nebula/ext.webp" aria-hidden="true">
             <source src="media/nebula/ext.mp4" type="video/mp4">
+            <source src="media/nebula/ext.webm" type="video/webm">
           </video>
           <span class="cluster-dots" aria-hidden="true"></span>
           <h2 id="extTitle">
@@ -411,9 +411,9 @@
         <button type="button" class="cluster-core" aria-expanded="false" aria-controls="satGit">
           <span class="neb-cloud c1" aria-hidden="true"></span>
           <span class="neb-cloud c2" aria-hidden="true"></span>
-          <video class="neb-cloud neb-vid" autoplay loop muted playsinline preload="auto" poster="img/nebula/git.webp" aria-hidden="true">
-            <source src="media/nebula/git.webm" type="video/webm">
+          <video class="neb-cloud neb-vid" autoplay loop muted playsinline preload="metadata" poster="img/nebula/git.webp" aria-hidden="true">
             <source src="media/nebula/git.mp4" type="video/mp4">
+            <source src="media/nebula/git.webm" type="video/webm">
           </video>
           <span class="cluster-dots" aria-hidden="true"></span>
           <h2 id="gitTitle">
@@ -453,9 +453,9 @@
         <button type="button" class="cluster-core" aria-expanded="false" aria-controls="satCloud">
           <span class="neb-cloud c1" aria-hidden="true"></span>
           <span class="neb-cloud c2" aria-hidden="true"></span>
-          <video class="neb-cloud neb-vid" autoplay loop muted playsinline preload="auto" poster="img/nebula/cloud.webp" aria-hidden="true">
-            <source src="media/nebula/cloud.webm" type="video/webm">
+          <video class="neb-cloud neb-vid" autoplay loop muted playsinline preload="metadata" poster="img/nebula/cloud.webp" aria-hidden="true">
             <source src="media/nebula/cloud.mp4" type="video/mp4">
+            <source src="media/nebula/cloud.webm" type="video/webm">
           </video>
           <span class="cluster-dots" aria-hidden="true"></span>
           <h2 id="cloudTitle">
@@ -622,6 +622,6 @@
       </div>
     </div>
 
-    <script src="js/app.js?v=9a2ea6841f"></script>
+    <script src="js/app.js?v=18810e8aa5"></script>
   </body>
 </html>

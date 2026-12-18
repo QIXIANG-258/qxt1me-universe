@@ -2749,7 +2749,7 @@ html[data-theme="light"] .cluster-dot {
   width: max-content;
   min-width: 0;
   max-width: 240px;
-  padding: 6px 10px;
+  padding: 11px 10px;
   margin: 0;
   border: 0;
   border-radius: 12px;
@@ -2808,7 +2808,7 @@ html[data-gis="on"] #gisEntry { display: inline-flex !important; }
 .cosmos .sat-field a .hint {
   position: absolute;
   left: 37px;
-  top: calc(100% - 2px);
+  top: calc(100% - 7px);
   padding: 0;
   font-size: .72rem;
   color: rgba(var(--fg-rgb), .74);
@@ -2910,12 +2910,13 @@ html[data-gis="on"] #gisEntry { display: inline-flex !important; }
   margin-top: 2px;
   font-size: .74rem;
   letter-spacing: .14em;
-  color: rgba(var(--fg-rgb), .42);
+  color: rgba(var(--fg-rgb), .68);
   text-align: center;
 }
 
 .scroll-cue {
-  margin-top: 8px;
+  margin-top: 4px;
+  padding: 8px 14px;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -2923,7 +2924,7 @@ html[data-gis="on"] #gisEntry { display: inline-flex !important; }
   text-decoration: none;
   font-size: .72rem;
   letter-spacing: .18em;
-  color: rgba(var(--fg-rgb), .44);
+  color: rgba(var(--fg-rgb), .68);
   transition: color .25s ease, transform .25s ease;
 }
 .scroll-cue:hover {
@@ -3056,7 +3057,9 @@ html[data-theme="light"] .foot.meteor-sky { background: transparent; border: 0; 
   .hud-clock .clock-time { font-size: .92rem; }
   .hud-clock .clock-date { font-size: .72rem; }
   .hud-clock .weather { font-size: .72rem; }
+  .hud-clock button.weather { min-height: 36px; padding: 6px 8px; }
   .hud-clock .clock-date .ico { display: none; }
+  .drawer-toggle, .tools-tray .tool-btn { width: 40px; height: 40px; }
   .tools-drawer.is-open {
     background: rgba(var(--bg-2-rgb), .88);
     padding: 3px;
@@ -3118,6 +3121,8 @@ html[data-theme="light"] .foot.meteor-sky { background: transparent; border: 0; 
     position: static;
     width: 100%;
     min-width: 0; max-width: none;
+    min-height: 44px;
+    padding: 10px 14px;
     justify-content: center;
     border-radius: 14px;
     transform: none !important;
