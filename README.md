@@ -7,8 +7,10 @@
 
 | | |
 |---|---|
-| 线上 | <https://universe.qxt1me.dpdns.org> |
+| 线上 | <https://universe.qxtime.dev/>（2026-12-03 由 `universe.qxt1me.dpdns.org` 迁入） |
 | 仓库 | <https://github.com/QIXIANG-258/qxt1me-universe> |
+
+> 🆕 **2026-12-19 现状**：星云导航已扩展为 **4 团**（站点 / 外站 / Git 项目 / 云计算笔记本，收录 `blog` / `gear` / `2048` / `osu` / `Qmarkdownx` / `ai-draw` / Hugging Face，`gis` 当前保留暗码解锁）；Worker 除 `/api/visits`（汇总全站每日去重访问）外新增 `/api/ping` 边缘延迟探测；星云视频优先带透明通道 VP9 WebM（MP4 兜底），已修复首帧中心叠压与展开态中心标题对比度。日常发布走 `deploy.py prep universe`。
 
 ---
 
