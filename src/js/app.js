@@ -1133,14 +1133,19 @@
     });
   }
 
-  function positionNebulaSystem() {
+  function positionNebulaSystem(instant) {
     if (window.innerWidth <= 760) return;
     var pts = getSystemPositions();
     clusterEls.forEach(function (cl, idx) {
       var pt = pts[idx] || { x: 0, y: 0 };
+      if (instant) cl.style.transition = "none";
       cl.classList.remove("is-drifting");
       cl.style.transform = "translate3d(" + pt.x.toFixed(1) + "px," + pt.y.toFixed(1) + "px,0)";
     });
+    if (instant && boardsEl) {
+      void boardsEl.offsetWidth;
+      clusterEls.forEach(function (cl) { cl.style.transition = ""; });
+    }
     renderNebulaWeb(pts);
   }
 
@@ -1283,7 +1288,7 @@
       }
       document.addEventListener("visibilitychange", syncNebVideos);
     }
-    positionNebulaSystem();
+    positionNebulaSystem(true);
 
     document.addEventListener("click", function (ev) {
       if (!activeCluster) return;
@@ -1298,7 +1303,7 @@
         layoutClusterSats(activeCluster);
         positionActiveClusters();
       } else {
-        positionNebulaSystem();
+        positionNebulaSystem(true);
       }
     });
     var langBtnEl = $("#langBtn");

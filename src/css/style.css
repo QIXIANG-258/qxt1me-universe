@@ -2575,10 +2575,11 @@ main#main {
 .cosmos .cluster.is-drifting {
   transition: opacity .4s ease;
 }
-.cosmos .cluster[data-cluster="sites"] { --c-hue: var(--neb-a); }
-.cosmos .cluster[data-cluster="ext"]   { --c-hue: var(--neb-b); }
-.cosmos .cluster[data-cluster="git"]   { --c-hue: var(--neb-c); }
-.cosmos .cluster[data-cluster="cloud"] { --c-hue: var(--neb-d); }
+/* 首帧默认先按菱形星系坐标散开（与 JS getSystemPositions 一致），避免载入首帧四团星云在正中堆叠后才滑开 */
+.cosmos .cluster[data-cluster="sites"] { --c-hue: var(--neb-a); transform: translate3d(-310px, -68px, 0); }
+.cosmos .cluster[data-cluster="ext"]   { --c-hue: var(--neb-b); transform: translate3d(-76px, 96px, 0); }
+.cosmos .cluster[data-cluster="git"]   { --c-hue: var(--neb-c); transform: translate3d(310px, 52px, 0); }
+.cosmos .cluster[data-cluster="cloud"] { --c-hue: var(--neb-d); transform: translate3d(114px, -86px, 0); }
 
 /* 固定星云系核（放大版，带轻盈呼吸与悬停微绽） */
 .cluster-core {
@@ -2684,11 +2685,12 @@ main#main {
   gap: 7px;
   white-space: nowrap;
   color: rgb(var(--fg-rgb));
-  background: radial-gradient(ellipse at center, rgba(4, 6, 14, .46) 0%, transparent 74%);
-  text-shadow: 0 2px 14px rgba(0, 0, 0, .95), 0 0 22px rgba(0, 0, 0, .85);
+  background: radial-gradient(ellipse at center, rgba(4, 6, 14, .62) 0%, rgba(4, 6, 14, .28) 56%, transparent 80%);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .98), 0 0 22px rgba(0, 0, 0, .92);
 }
 html[data-theme="light"] .cluster-core h2 {
-  text-shadow: 0 1px 12px rgba(255, 255, 255, .85);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, .66) 0%, transparent 78%);
+  text-shadow: 0 1px 12px rgba(255, 255, 255, .92);
 }
 .cluster-core h2 .ico {
   width: 18px;
@@ -2696,10 +2698,19 @@ html[data-theme="light"] .cluster-core h2 {
   color: rgb(var(--c-hue));
 }
 .cluster-count {
+  padding: 2px 10px;
+  border-radius: 999px;
   font-size: .72rem;
+  font-weight: 500;
   letter-spacing: .10em;
-  color: rgba(var(--fg-rgb), .74);
-  text-shadow: 0 1px 10px rgba(0, 0, 0, .92);
+  color: rgba(var(--fg-rgb), .92);
+  background: radial-gradient(ellipse at center, rgba(4, 6, 14, .64) 0%, rgba(4, 6, 14, .24) 60%, transparent 82%);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .98), 0 0 16px rgba(0, 0, 0, .9);
+}
+html[data-theme="light"] .cluster-count {
+  color: rgba(var(--fg-rgb), .86);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, .62) 0%, transparent 78%);
+  text-shadow: 0 1px 10px rgba(255, 255, 255, .9);
 }
 
 /* 云雾中闪烁的小星星（代表里面的一个个子站） */
@@ -2877,8 +2888,20 @@ html[data-gis="on"] #gisEntry { display: inline-flex !important; }
 .cosmos.has-active .cluster.is-active .neb-cloud.neb-vid {
   width: 396px;
   height: 396px;
-  opacity: .96;
-  filter: saturate(1.1) brightness(1.04);
+  opacity: .92;
+  filter: saturate(1.08) brightness(0.92);
+}
+.cosmos.has-active .cluster.is-active .cluster-core h2 {
+  background: rgba(5, 8, 18, .54);
+  padding: 4px 14px;
+}
+.cosmos.has-active .cluster.is-active .cluster-count {
+  background: rgba(5, 8, 18, .54);
+  color: rgba(var(--fg-rgb), .96);
+}
+html[data-theme="light"] .cosmos.has-active .cluster.is-active .cluster-core h2,
+html[data-theme="light"] .cosmos.has-active .cluster.is-active .cluster-count {
+  background: rgba(255, 255, 255, .74);
 }
 /* 展开时出现一层细腻的主星椭圆星轨，尺寸严格复用 JS 计算的 --rx / --ry */
 .cosmos.has-active .cluster.is-active::before {
