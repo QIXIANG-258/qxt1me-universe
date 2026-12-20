@@ -123,3 +123,7 @@
 
 /media/aero/*
   Cache-Control: public, max-age=2592000
+
+# 8 位 AI 娘彩蛋图资（立绘 / 像素动画 / 剪影，仅解锁彩蛋或打开设置图鉴后按需加载，30 天缓存）
+/img/aigirls/*
+  Cache-Control: public, max-age=2592000

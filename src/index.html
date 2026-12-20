@@ -57,7 +57,7 @@
     <link rel="preload" href="fonts/qx-serif-semibold-uv.woff2?v=46e7615db7" as="font" type="font/woff2" crossorigin />
     <!-- 自托管字体声明 -->
     <link rel="stylesheet" href="css/fonts.css?v=c5623db5c3" />
-    <link rel="stylesheet" href="css/style.css?v=a5a21e61af" />
+    <link rel="stylesheet" href="css/style.css?v=cb15d74b3f" />
     <!-- 站点图标（2026-10-07）：源图是一张光圈/快门线稿。
          ⚠️ 图标**自带深色圆角底**（站点暖黑 #0f0f0f）+ 暖白线稿 ——
             不能做「透明底 + 深色线」，否则浏览器深色主题的标签栏上会看不见
@@ -247,6 +247,24 @@
               <button type="button" class="setting-submit" id="aeroModalBgBtn" data-zh="切换场景" data-en="Switch Scene">切换场景</button>
               <button type="button" class="setting-submit aero-exit-btn" id="aeroModalExitBtn" data-zh="退回深空" data-en="Back to Space">退回深空</button>
             </div>
+          </div>
+        </div>
+
+        <!-- AI 娘彩蛋 8/8 剪影图鉴（打开设置时才懒加载剪影 SVG，首屏零请求） -->
+        <div class="setting ai-dex" id="aiDex">
+          <div class="ai-dex-head">
+            <span class="setting-label ai-dex-title" data-zh="星海图鉴" data-en="Companion Dex">星海图鉴</span>
+            <span class="ai-dex-count" id="aiDexCount">0 / 8</span>
+          </div>
+          <p class="setting-desc ai-dex-desc" id="aiDexDesc"
+             data-zh="输入她们的名字即可召唤立绘与像素伴游；点亮已收集剪影可随时再召。"
+             data-en="Type their names to summon portraits &amp; pixel companions; click lit silhouettes to recall.">输入她们的名字即可召唤立绘与像素伴游；点亮已收集剪影可随时再召。</p>
+          <div class="ai-dex-grid" id="aiDexGrid" role="list"></div>
+          <div class="ai-dex-actions" id="aiDexActions" hidden>
+            <button type="button" class="setting-submit ai-party-btn" id="aiPartyBtn"
+                    data-zh="开启全员茶话会" data-en="Start All-8 Tea Party">开启全员茶话会</button>
+            <button type="button" class="setting-submit" id="aiDismissModalBtn" hidden
+                    data-zh="收起当前伴游" data-en="Dismiss Companion">收起当前伴游</button>
           </div>
         </div>
       </div>
@@ -626,6 +644,50 @@
     <canvas class="aero-flood" id="aeroFlood" aria-hidden="true" hidden></canvas>
     <div class="aero-ripple-layer" id="aeroRippleLayer" aria-hidden="true"></div>
 
-    <script src="js/app.js?v=8ed78e853f"></script>
+    <!-- 形态 C：8 位 AI 娘彩蛋（专属召唤特效画布 + Salt 立绘展示浮层 + 底部像素伴游泳道） -->
+    <canvas class="ai-fx-canvas" id="aiFxCanvas" aria-hidden="true" hidden></canvas>
+
+    <div class="ai-portrait-layer" id="aiPortraitLayer" role="dialog" aria-modal="false" aria-labelledby="aiPortraitName" hidden>
+      <div class="ai-portrait-scrim" id="aiPortraitScrim"></div>
+      <div class="ai-portrait-card" id="aiPortraitCard">
+        <button type="button" class="ai-card-x" id="aiPortraitClose" aria-label="关闭立绘 / Close portrait">
+          <svg class="ai-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+        <div class="ai-portrait-figure" id="aiPortraitFigure">
+          <span class="ai-portrait-aura" aria-hidden="true"></span>
+          <!-- <img> 节点在首次召唤时动态挂载，避免默认态出现空 src="" -->
+        </div>
+        <div class="ai-portrait-info">
+          <div class="ai-portrait-badges">
+            <span class="ai-portrait-tag" id="aiPortraitTag">AI</span>
+            <span class="ai-portrait-new" id="aiPortraitNew" hidden>NEW</span>
+          </div>
+          <h3 class="ai-portrait-name" id="aiPortraitName"></h3>
+          <p class="ai-portrait-role" id="aiPortraitRole"></p>
+          <p class="ai-portrait-quote" id="aiPortraitQuote"></p>
+          <div class="ai-portrait-btns">
+            <button type="button" class="ai-btn ai-btn-primary" id="aiRoamBtn"
+                    data-zh="化作像素伴游" data-en="Roam as Pixel Pet">化作像素伴游</button>
+            <button type="button" class="ai-btn" id="aiNextLineBtn"
+                    data-zh="再聊一句" data-en="Next Line">再聊一句</button>
+          </div>
+          <span class="ai-portrait-hint" id="aiPortraitHint"
+                data-zh="双击底部像素小人可随时再看立绘" data-en="Double-click the pixel pet anytime to view portrait">双击底部像素小人可随时再看立绘</span>
+        </div>
+        <span class="ai-portrait-timer" id="aiPortraitTimer" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="ai-pet-lane" id="aiPetLane" aria-label="AI 娘像素伴游 / AI Pixel Companion" hidden>
+      <div class="ai-pet-bar" id="aiPetBar">
+        <span class="ai-pet-bar-title" id="aiPetBarTitle"></span>
+        <button type="button" class="ai-pet-bar-btn" id="aiPetBarAction"
+                data-zh="看立绘" data-en="Portrait">看立绘</button>
+        <button type="button" class="ai-pet-bar-btn ai-pet-bar-close" id="aiPetBarClose"
+                aria-label="收起伴游 / Dismiss companion" title="收起 / Dismiss">×</button>
+      </div>
+    </div>
+
+    <script src="js/app.js?v=ac1d734ac5"></script>
   </body>
 </html>
