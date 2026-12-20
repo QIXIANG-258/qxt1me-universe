@@ -37,11 +37,18 @@
     <meta name="twitter:description" content="universe — 憩想的个人网页导航：摄影博客、器材筛选库与其他子站的总入口。" />
     <meta name="twitter:image" content="https://universe.qxtime.dev/og-cover.png" />
 
-    <!-- 首帧应用已保存的语言，避免中英切换时闪一下。 -->
+    <!-- 首帧应用已保存的语言与彩蛋状态，避免刷新时闪一下。 -->
     <script>
       try {
         var _l = localStorage.getItem("uvLang");
         if (_l === "en") document.documentElement.setAttribute("lang", "en");
+        if (localStorage.getItem("uvEgg") === "aero") {
+          document.documentElement.setAttribute("data-egg", "aero");
+          var _abg = localStorage.getItem("uvAeroBg");
+          if (_abg === "hill" || _abg === "ocean") {
+            document.documentElement.setAttribute("data-aero-bg", _abg);
+          }
+        }
       } catch (e) {}
     </script>
 
@@ -50,7 +57,7 @@
     <link rel="preload" href="fonts/qx-serif-semibold-uv.woff2?v=46e7615db7" as="font" type="font/woff2" crossorigin />
     <!-- 自托管字体声明 -->
     <link rel="stylesheet" href="css/fonts.css?v=c5623db5c3" />
-    <link rel="stylesheet" href="css/style.css?v=ead5799944" />
+    <link rel="stylesheet" href="css/style.css?v=a5a21e61af" />
     <!-- 站点图标（2026-10-07）：源图是一张光圈/快门线稿。
          ⚠️ 图标**自带深色圆角底**（站点暖黑 #0f0f0f）+ 暖白线稿 ——
             不能做「透明底 + 深色线」，否则浏览器深色主题的标签栏上会看不见
@@ -77,6 +84,8 @@
             带了会被算进 iconCount 并可能触发「塌成 0 尺寸」的假红。
          z-index 0：在 body 背景之上、main/.tools（>=1）之下。 -->
     <div class="scene" id="scene" aria-hidden="true" data-daypart="night" hidden>
+      <div class="aero-backdrop" aria-hidden="true"></div>
+      <div class="aero-sunbeam" aria-hidden="true"></div>
       <div class="scene-nebula">
         <span class="nebula-orb o1"></span>
         <span class="nebula-orb o2"></span>
@@ -230,6 +239,15 @@
           <!-- 反馈行。role="status" 让读屏播报结果，不必抢焦点。
                ⚠️ 空着时用 :empty{display:none} 收掉，不留一条空白占位。 -->
           <p class="setting-msg" id="secretMsg" role="status" aria-live="polite"></p>
+
+          <!-- Frutiger Aero 彩蛋激活时在设置里提供快速切景与退出入口 -->
+          <div class="aero-setting-bar" id="aeroSettingBar" hidden>
+            <span class="aero-setting-tag" data-zh="当前彩蛋：Frutiger Aero (2007)" data-en="Active egg: Frutiger Aero (2007)">当前彩蛋：Frutiger Aero (2007)</span>
+            <div class="aero-setting-actions">
+              <button type="button" class="setting-submit" id="aeroModalBgBtn" data-zh="切换场景" data-en="Switch Scene">切换场景</button>
+              <button type="button" class="setting-submit aero-exit-btn" id="aeroModalExitBtn" data-zh="退回深空" data-en="Back to Space">退回深空</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -592,6 +610,22 @@
       </div>
     </div>
 
-    <script src="js/app.js?v=fd783bae8e"></script>
+    <!-- Frutiger Aero 彩蛋右下角悬浮胶囊（仅 data-egg="aero" 时显现；图标不用 .ico 避免干扰默认态探针） -->
+    <div class="aero-dock" id="aeroDock" aria-label="Frutiger Aero 控制 / Frutiger Aero controls" hidden>
+      <button type="button" class="aero-pill-btn" id="aeroBgBtn" title="切换 Aero 场景 / Switch Aero backdrop">
+        <svg class="aero-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 9.5a3.5 3.5 0 0 1 5-1.5"/><circle cx="15.5" cy="15.5" r="1.3"/></svg>
+        <span id="aeroBgLabel">极光</span>
+      </button>
+      <button type="button" class="aero-pill-btn aero-pill-exit" id="aeroExitBtn" title="戳破气泡，退潮回到深空 / Pop bubble to return to space">
+        <svg class="aero-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+        <span data-zh="返航深空" data-en="Back to Space">返航深空</span>
+      </button>
+    </div>
+
+    <!-- 方案 A「深空注水 · 气泡漫顶」全屏过渡画布与点击水波纹容器 -->
+    <canvas class="aero-flood" id="aeroFlood" aria-hidden="true" hidden></canvas>
+    <div class="aero-ripple-layer" id="aeroRippleLayer" aria-hidden="true"></div>
+
+    <script src="js/app.js?v=8ed78e853f"></script>
   </body>
 </html>

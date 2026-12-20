@@ -25,3 +25,6 @@ desktop.ini
 # 提交信息临时文件（写过一次被误提交，加规则防复发）
 _commit_msg.txt
 
+# Frutiger Aero 彩蛋素材暂存目录（未精选/未压缩的原始素材，不直接入库）
+_aero_assets/
+

@@ -3381,3 +3381,667 @@ html[data-theme="light"] .foot.meteor-sky { background: transparent; border: 0; 
     animation: none !important;
   }
 }
+
+/* =========================================================
+   Frutiger Aero 彩蛋主题（2026-12-20）
+   仅在 html[data-egg="aero"] 下生效；默认深空态零图资请求。
+   ========================================================= */
+.aero-backdrop,
+.aero-sunbeam {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.aero-flood {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  pointer-events: none;
+}
+.aero-flood[hidden],
+.aero-dock[hidden],
+.aero-setting-bar[hidden] {
+  display: none !important;
+}
+.aero-ripple-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+}
+.aero-ripple-burst {
+  position: fixed;
+  width: 340px;
+  height: 182px;
+  margin: -91px 0 0 -170px;
+  background: url("../img/aero/water-ripple.webp") center / contain no-repeat;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.45);
+  animation: aeroRippleOut 1.15s cubic-bezier(.18, .88, .32, 1) forwards;
+}
+@keyframes aeroRippleOut {
+  0%   { opacity: 0.92; transform: scale(0.42); }
+  55%  { opacity: 0.58; transform: scale(1.18); }
+  100% { opacity: 0;    transform: scale(1.68); }
+}
+
+/* ── 激活态基础变量与背景壁纸 ── */
+html[data-egg="aero"] {
+  --fg-rgb: 5, 43, 79;
+  --fg-alt-rgb: 14, 72, 118;
+  --fg-weak-rgb: 44, 102, 146;
+  --bg-rgb: 10, 111, 194;
+  --bg-2-rgb: 232, 248, 255;
+  --line-rgb: 10, 95, 168;
+}
+html[data-egg="aero"] body {
+  background: linear-gradient(160deg, #0a6fc2 0%, #17b8c9 52%, #7cc64a 100%);
+  color: #052b4f;
+}
+html[data-egg="aero"] .scene {
+  background: linear-gradient(160deg, #0b73c8 0%, #19bad0 54%, #78c850 100%);
+}
+html[data-egg="aero"] .scene-nebula {
+  display: none;
+}
+html[data-egg="aero"] .aero-backdrop {
+  display: block;
+  background-color: #0a6fc2;
+  background-image:
+    radial-gradient(120% 95% at 50% 42%, rgba(255, 255, 255, .04) 24%, rgba(3, 34, 70, .34) 100%),
+    url("../img/aero/bg-vista.webp");
+  background-size: cover;
+  background-position: center;
+  transition: opacity .45s ease;
+}
+html[data-egg="aero"][data-aero-bg="hill"] .aero-backdrop {
+  background-image:
+    linear-gradient(180deg, rgba(8, 72, 145, .14) 0%, rgba(255, 255, 255, .02) 48%, rgba(12, 72, 26, .26) 100%),
+    url("../img/aero/bg-hill.webp");
+  background-position: center 44%;
+}
+html[data-egg="aero"][data-aero-bg="ocean"] .aero-backdrop {
+  background-image:
+    radial-gradient(120% 95% at 50% 35%, rgba(255, 255, 255, .06) 20%, rgba(2, 40, 82, .38) 100%),
+    url("../img/aero/bg-ocean.webp");
+  background-position: center 38%;
+}
+html[data-egg="aero"] .aero-sunbeam {
+  display: block;
+  background:
+    radial-gradient(52% 46% at 86% 6%, rgba(255, 255, 224, .52) 0%, rgba(145, 240, 255, .22) 38%, transparent 72%),
+    linear-gradient(132deg, transparent 36%, rgba(255, 255, 255, .16) 48%, rgba(185, 246, 255, .10) 56%, transparent 68%);
+  mix-blend-mode: screen;
+  animation: aeroSunBreathe 8s ease-in-out infinite alternate;
+}
+@keyframes aeroSunBreathe {
+  0%   { opacity: .68; transform: scale(1); }
+  100% { opacity: 1;   transform: scale(1.04); }
+}
+
+/* ── 通用 Aero 凝胶高光玻璃（Vista / Win7 / Aqua 50% 分割镜面） ── */
+html[data-egg="aero"] .hud-clock,
+html[data-egg="aero"] .search-input,
+html[data-egg="aero"] .net-pill,
+html[data-egg="aero"] .visits,
+html[data-egg="aero"] .aero-dock {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, .78);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, .82) 0%,
+    rgba(226, 247, 255, .56) 48%,
+    rgba(166, 224, 252, .42) 51%,
+    rgba(218, 246, 255, .64) 100%
+  );
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  backdrop-filter: blur(16px) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    inset 0 -1px 0 rgba(8, 92, 160, .24),
+    0 10px 28px rgba(4, 48, 92, .24),
+    0 0 0 1px rgba(10, 102, 178, .22);
+  color: #052b4f;
+}
+html[data-egg="aero"] .hud-clock {
+  border-radius: 999px;
+  padding: 6px 15px;
+}
+html[data-egg="aero"] .hud-clock .clock-time,
+html[data-egg="aero"] .hud-clock .clock-date,
+html[data-egg="aero"] .hud-clock .weather,
+html[data-egg="aero"] .hud-clock .ico {
+  color: #052b4f;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .75);
+}
+html[data-egg="aero"] .hud-bar.is-scrolled {
+  background: transparent;
+}
+html[data-egg="aero"] .tools-drawer {
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .75);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .78) 0%, rgba(196, 238, 255, .50) 50%, rgba(145, 214, 248, .44) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .92), 0 8px 22px rgba(4, 48, 92, .22);
+}
+html[data-egg="aero"] .tools-drawer .tool-btn {
+  color: #073866;
+}
+html[data-egg="aero"] .tools-drawer .tool-btn:hover {
+  color: #02203d;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .92), rgba(164, 236, 255, .62));
+  box-shadow: inset 0 1px 0 #fff, 0 0 12px rgba(56, 206, 255, .55);
+}
+
+/* 搜索框与快捷键胶囊 */
+html[data-egg="aero"] .search-input {
+  border-radius: 999px;
+  color: #042544;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .65);
+}
+html[data-egg="aero"] .search-input::placeholder {
+  color: rgba(5, 52, 96, .62);
+}
+html[data-egg="aero"] .search-input:focus {
+  border-color: rgba(255, 255, 255, .96);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 3px rgba(87, 212, 255, .45),
+    0 12px 32px rgba(4, 62, 118, .28);
+}
+html[data-egg="aero"] .search-icon {
+  color: #0b64ad;
+}
+html[data-egg="aero"] .shortcut-hints > span {
+  border: 1px solid rgba(255, 255, 255, .70);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .76) 0%, rgba(206, 240, 255, .52) 100%);
+  color: #05335e;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 4px 12px rgba(4, 48, 92, .16);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+html[data-egg="aero"] .shortcut-hints .ico {
+  color: #0a6fc2;
+}
+
+/* 弹窗与浮层（Aero 玻璃窗口） */
+html[data-egg="aero"] .modal-card,
+html[data-egg="aero"] .weather-pop,
+html[data-egg="aero"] .net-pop,
+html[data-egg="aero"] .visits-rail-inner {
+  border: 1px solid rgba(255, 255, 255, .82);
+  background: linear-gradient(
+    180deg,
+    rgba(248, 253, 255, .90) 0%,
+    rgba(220, 244, 255, .80) 48%,
+    rgba(192, 232, 252, .78) 100%
+  );
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .96),
+    0 20px 48px rgba(4, 42, 82, .32),
+    0 0 0 1px rgba(10, 95, 168, .26);
+  color: #052b4f;
+}
+html[data-egg="aero"] .modal-title,
+html[data-egg="aero"] .setting-label,
+html[data-egg="aero"] .wp-city,
+html[data-egg="aero"] .wp-hi,
+html[data-egg="aero"] .net-pop-title,
+html[data-egg="aero"] .net-row-name,
+html[data-egg="aero"] .net-row-val {
+  color: #04284a;
+}
+html[data-egg="aero"] .modal-text,
+html[data-egg="aero"] .setting-desc,
+html[data-egg="aero"] .wp-sub,
+html[data-egg="aero"] .wp-lo {
+  color: #164b78;
+}
+html[data-egg="aero"] .setting-input {
+  background: rgba(255, 255, 255, .86);
+  border-color: rgba(12, 118, 198, .35);
+  color: #04284a;
+}
+html[data-egg="aero"] .setting-submit {
+  border: 1px solid rgba(8, 102, 178, .48);
+  background: linear-gradient(180deg, #7be0ff 0%, #24a9ea 49%, #0a82cc 51%, #23b8f0 100%);
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(3, 46, 88, .55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .82), 0 4px 12px rgba(8, 92, 168, .28);
+}
+html[data-egg="aero"] .setting-submit:hover {
+  filter: brightness(1.07);
+}
+html[data-egg="aero"] .aero-setting-bar {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(10, 95, 168, .22);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html[data-egg="aero"] .aero-setting-tag {
+  font-size: .78rem;
+  font-weight: 600;
+  color: #095b9c;
+}
+html[data-egg="aero"] .aero-setting-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+html[data-egg="aero"] .setting-submit.aero-exit-btn {
+  background: linear-gradient(180deg, #a7ec80 0%, #58b947 49%, #3a9631 51%, #62c44d 100%);
+  border-color: rgba(26, 110, 24, .5);
+}
+
+/* 45° 镜面扫光（刚注水破晓时触发一次） */
+html[data-egg="aero"] .hud-clock {
+  overflow: hidden;
+}
+html[data-egg="aero"][data-aero-pop="1"] .hud-clock::after,
+html[data-egg="aero"][data-aero-pop="1"] .search::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100%;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, .78) 48%, rgba(190, 248, 255, .45) 54%, transparent 74%);
+  transform: translateX(-120%);
+  animation: aeroGlossSweep .95s cubic-bezier(.22, 1, .36, 1) .12s forwards;
+}
+html[data-egg="aero"][data-aero-pop="1"] .search::after {
+  height: 52px;
+  clip-path: inset(0 round 999px);
+}
+@keyframes aeroGlossSweep {
+  0%   { transform: translateX(-120%); opacity: .95; }
+  100% { transform: translateX(130%);  opacity: 0; }
+}
+
+/* ── 4 颗星云核心 → 晶莹 Frutiger Aero 水晶/肥皂泡玻璃球 ── */
+html[data-egg="aero"] .nebula-web ellipse,
+html[data-egg="aero"] .nebula-web path {
+  stroke: rgba(255, 255, 255, .42) !important;
+}
+html[data-egg="aero"] .neb-cloud.neb-vid {
+  display: none !important;
+}
+html[data-egg="aero"] .cluster-core {
+  flex: 0 0 auto;
+  width: 202px;
+  height: 202px;
+  min-width: 202px;
+  min-height: 202px;
+  border-radius: 50%;
+  transition: transform .42s cubic-bezier(.34, 1.56, .64, 1), filter .3s ease;
+}
+html[data-egg="aero"] .cluster[data-cluster="sites"] .cluster-core {
+  width: 222px;
+  height: 222px;
+  min-width: 222px;
+  min-height: 222px;
+}
+html[data-egg="aero"] .cluster-core:hover {
+  transform: translateY(-6px) scale(1.06);
+  filter: brightness(1.06) drop-shadow(0 16px 30px rgba(4, 60, 114, .34));
+}
+
+/* 球体主体 c1（贴图/渐变水晶球）与镜面壳层 c2：显式正方形尺寸，防止 flex 父容器压扁 */
+html[data-egg="aero"] .neb-cloud.c1,
+html[data-egg="aero"] .neb-cloud.c2 {
+  width: 202px;
+  height: 202px;
+  border-radius: 50%;
+  opacity: 1;
+}
+html[data-egg="aero"] .cluster[data-cluster="sites"] .neb-cloud.c1,
+html[data-egg="aero"] .cluster[data-cluster="sites"] .neb-cloud.c2 {
+  width: 222px;
+  height: 222px;
+}
+html[data-egg="aero"] .neb-cloud.c1 {
+  filter: drop-shadow(0 14px 28px rgba(4, 52, 98, .32));
+  animation: aeroOrbBob 5.6s ease-in-out infinite alternate;
+}
+html[data-egg="aero"] .neb-cloud.c2 {
+  filter: none;
+  animation: none;
+}
+
+/* 站点：蓝青水晶球 + 环绕水珠（orb-crystal.webp） */
+html[data-egg="aero"] .cluster[data-cluster="sites"] .neb-cloud.c1 {
+  background:
+    url("../img/aero/orb-crystal.webp") center / 106% auto no-repeat,
+    radial-gradient(circle at 34% 28%, rgba(236, 252, 255, .86) 0%, rgba(62, 198, 245, .58) 54%, rgba(8, 102, 184, .68) 100%);
+  box-shadow: inset 0 2px 14px rgba(255, 255, 255, .88), 0 0 36px rgba(84, 222, 255, .48);
+}
+html[data-egg="aero"] .cluster[data-cluster="sites"] .neb-cloud.c2 {
+  background: radial-gradient(ellipse 68% 36% at 50% 18%, rgba(255, 255, 255, .64) 0%, transparent 72%);
+}
+
+/* 外站：虹彩肥皂泡簇（orb-soap.webp） */
+html[data-egg="aero"] .cluster[data-cluster="ext"] .neb-cloud.c1 {
+  background:
+    url("../img/aero/orb-soap.webp") center / 98% auto no-repeat,
+    radial-gradient(circle at 36% 28%, rgba(255, 255, 255, .75) 0%, rgba(124, 232, 245, .52) 56%, rgba(36, 152, 206, .58) 100%);
+  box-shadow: inset 0 2px 12px rgba(255, 255, 255, .85), 0 0 32px rgba(154, 242, 255, .46);
+  animation-delay: -1.4s;
+}
+html[data-egg="aero"] .cluster[data-cluster="ext"] .neb-cloud.c2 {
+  background: radial-gradient(ellipse 62% 34% at 48% 16%, rgba(255, 255, 255, .55) 0%, transparent 70%);
+}
+
+/* Git 项目：翡翠草甸绿玻璃球 + orb-glass.webp 星芒罩层 */
+html[data-egg="aero"] .cluster[data-cluster="git"] .neb-cloud.c1 {
+  background: radial-gradient(circle at 32% 26%, #ecffdf 0%, #92ec6d 24%, #3ec259 56%, #0f8746 84%, #06522e 100%);
+  box-shadow:
+    inset 8px 10px 20px rgba(255, 255, 255, .72),
+    inset -10px -14px 24px rgba(4, 62, 32, .45),
+    0 0 0 2px rgba(255, 255, 255, .72),
+    0 0 34px rgba(108, 234, 118, .48);
+  animation-delay: -2.6s;
+}
+html[data-egg="aero"] .cluster[data-cluster="git"] .neb-cloud.c2 {
+  background: url("../img/aero/orb-glass.webp") center / 102% auto no-repeat;
+}
+
+/* 云计算笔记本：晴空湖水蓝玻璃球 + orb-glass.webp 星芒罩层 */
+html[data-egg="aero"] .cluster[data-cluster="cloud"] .neb-cloud.c1 {
+  background: radial-gradient(circle at 32% 26%, #eefcff 0%, #86e6ff 22%, #1cb4eb 54%, #0a6dc2 82%, #053e78 100%);
+  box-shadow:
+    inset 8px 10px 20px rgba(255, 255, 255, .75),
+    inset -10px -14px 24px rgba(4, 42, 92, .45),
+    0 0 0 2px rgba(255, 255, 255, .74),
+    0 0 34px rgba(72, 212, 255, .52);
+  animation-delay: -3.8s;
+}
+html[data-egg="aero"] .cluster[data-cluster="cloud"] .neb-cloud.c2 {
+  background: url("../img/aero/orb-glass.webp") center / 102% auto no-repeat;
+}
+
+@keyframes aeroOrbBob {
+  0%   { transform: translate3d(0, -4px, 0) scale(1); }
+  100% { transform: translate3d(0, 6px, 0) scale(1.03); }
+}
+
+/* 方案 A 液面扫过时的 4 球弹性依次弹出 */
+html[data-egg="aero"][data-aero-pop="1"] .cluster-core {
+  animation: aeroOrbPop .72s cubic-bezier(.34, 1.56, .64, 1) both;
+}
+html[data-egg="aero"][data-aero-pop="1"] .cluster[data-cluster="sites"] .cluster-core { animation-delay: 0ms; }
+html[data-egg="aero"][data-aero-pop="1"] .cluster[data-cluster="ext"] .cluster-core   { animation-delay: 90ms; }
+html[data-egg="aero"][data-aero-pop="1"] .cluster[data-cluster="cloud"] .cluster-core { animation-delay: 170ms; }
+html[data-egg="aero"][data-aero-pop="1"] .cluster[data-cluster="git"] .cluster-core   { animation-delay: 250ms; }
+@keyframes aeroOrbPop {
+  0%   { transform: scale(0.56); filter: brightness(1.35); }
+  65%  { transform: scale(1.11); filter: brightness(1.08); }
+  100% { transform: scale(1);    filter: brightness(1); }
+}
+
+/* 球体上的高对比度 Aqua 玻璃铭牌 */
+html[data-egg="aero"] .cluster-core h2 {
+  padding: 5px 14px;
+  border: 1px solid rgba(255, 255, 255, .74);
+  background: linear-gradient(180deg, rgba(16, 114, 198, .72) 0%, rgba(6, 68, 128, .82) 52%, rgba(14, 108, 178, .76) 100%);
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(2, 24, 52, .72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65), 0 6px 16px rgba(3, 36, 72, .32);
+}
+html[data-egg="aero"] .cluster-core h2 .ico {
+  color: #b7f5ff;
+}
+html[data-egg="aero"] .cluster-count {
+  padding: 2px 11px;
+  border: 1px solid rgba(255, 255, 255, .72);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .86) 0%, rgba(206, 242, 255, .78) 100%);
+  color: #053663;
+  font-weight: 600;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .85);
+  box-shadow: 0 4px 10px rgba(4, 42, 82, .20);
+}
+html[data-egg="aero"] .cluster-dot {
+  background: radial-gradient(circle at 32% 30%, #fff 0%, rgba(165, 244, 255, .9) 55%, rgba(255, 255, 255, .4) 100%);
+  box-shadow: 0 0 8px rgba(255, 255, 255, .92);
+}
+
+/* 展开态：主玻璃球放大 + 周围环绕 Aqua 凝胶卫星胶囊 */
+html[data-egg="aero"] .cosmos.has-active .cluster:not(.is-active) {
+  opacity: .88;
+}
+html[data-egg="aero"] .cosmos.has-active .cluster.is-active .cluster-core,
+html[data-egg="aero"] .cosmos.has-active .cluster.is-active .neb-cloud.c1,
+html[data-egg="aero"] .cosmos.has-active .cluster.is-active .neb-cloud.c2 {
+  width: 238px;
+  height: 238px;
+  min-width: 238px;
+  min-height: 238px;
+}
+html[data-egg="aero"] .cosmos.has-active .cluster.is-active .neb-cloud.c1,
+html[data-egg="aero"] .cosmos.has-active .cluster.is-active .neb-cloud.c2 {
+  transform: scale(1.04);
+  opacity: 1;
+}
+html[data-egg="aero"] .cosmos.has-active .cluster.is-active .cluster-core h2 {
+  padding: 5px 15px;
+  border: 1px solid rgba(255, 255, 255, .80);
+  background: linear-gradient(180deg, rgba(20, 128, 214, .80) 0%, rgba(6, 74, 140, .88) 52%, rgba(16, 118, 194, .82) 100%);
+  color: #fff;
+}
+html[data-egg="aero"] .cosmos.has-active .cluster.is-active .cluster-count {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .92) 0%, rgba(208, 244, 255, .86) 100%);
+  color: #053663;
+}
+html[data-egg="aero"] .cosmos.has-active .cluster.is-active::before {
+  border: 1.5px dashed rgba(255, 255, 255, .62);
+  box-shadow: 0 0 48px rgba(155, 242, 255, .36), inset 0 0 36px rgba(255, 255, 255, .16);
+}
+html[data-egg="aero"] .cosmos.has-active .cluster:not(.is-active) .cluster-core {
+  width: max-content;
+  min-width: 0;
+  height: 36px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .74);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .86) 0%, rgba(196, 238, 255, .68) 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(4, 48, 92, .22);
+}
+html[data-egg="aero"] .cosmos.has-active .cluster:not(.is-active) .cluster-core h2 {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  color: #05335e;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .8);
+}
+html[data-egg="aero"] .cosmos.has-active .cluster:not(.is-active) .cluster-core h2 .ico {
+  color: #0a6fc2;
+}
+html[data-egg="aero"] .cosmos .sat-field a {
+  padding: 9px 15px 9px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .86);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, .90) 0%,
+    rgba(226, 248, 255, .76) 49%,
+    rgba(176, 230, 255, .68) 51%,
+    rgba(220, 247, 255, .84) 100%
+  );
+  -webkit-backdrop-filter: blur(14px) saturate(175%);
+  backdrop-filter: blur(14px) saturate(175%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgba(8, 96, 168, .22),
+    0 10px 24px rgba(4, 48, 92, .26);
+  color: #04294a;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .82);
+}
+html[data-egg="aero"] .cosmos .sat-field a::before {
+  display: none;
+}
+html[data-egg="aero"] .cosmos .sat-field a .ico {
+  color: #0a6fc2;
+  filter: drop-shadow(0 1px 2px rgba(255, 255, 255, .9));
+}
+html[data-egg="aero"] .cosmos .sat-field a:hover,
+html[data-egg="aero"] .cosmos .sat-field a:focus-visible {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, .96) 0%,
+    rgba(218, 255, 230, .86) 49%,
+    rgba(148, 236, 174, .78) 51%,
+    rgba(210, 252, 224, .90) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 22px rgba(102, 236, 148, .55),
+    0 12px 28px rgba(4, 58, 98, .28);
+}
+html[data-egg="aero"] .cosmos .sat-field a .hint {
+  left: 16px;
+  top: calc(100% + 5px);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(5, 43, 79, .82);
+  color: #eef9ff;
+  text-shadow: none;
+}
+
+/* 底部提示、第二屏联系方式与监控胶囊 */
+html[data-egg="aero"] .cosmos-tip,
+html[data-egg="aero"] .scroll-cue,
+html[data-egg="aero"] .meteor-head-copy .foot-name,
+html[data-egg="aero"] .meteor-head-copy .foot-note,
+html[data-egg="aero"] .foot-meta,
+html[data-egg="aero"] .foot-meta a {
+  color: #fff;
+  text-shadow: 0 2px 10px rgba(3, 36, 72, .68);
+}
+html[data-egg="aero"] .meteor-tail {
+  background: linear-gradient(90deg, rgba(255, 255, 255, .92) 0%, rgba(145, 240, 255, .45) 48%, transparent 100%);
+  filter: drop-shadow(0 0 8px rgba(120, 235, 255, .9));
+}
+html[data-egg="aero"] .meteor-pill {
+  border: 1.5px solid rgba(255, 255, 255, .88);
+  background: radial-gradient(circle at 32% 26%, #fff 0%, rgba(162, 236, 255, .82) 38%, rgba(22, 152, 226, .82) 100%);
+  box-shadow: inset 0 2px 6px #fff, 0 10px 24px rgba(4, 48, 92, .30);
+  color: #042b52;
+}
+html[data-egg="aero"] .meteor-pill .ico {
+  color: #042b52;
+}
+html[data-egg="aero"] .visits .visits-today,
+html[data-egg="aero"] .net-ms,
+html[data-egg="aero"] .visits-num,
+html[data-egg="aero"] .visits-label,
+html[data-egg="aero"] .visits .ico,
+html[data-egg="aero"] .net-pill .ico {
+  color: #052b4f;
+}
+html[data-egg="aero"] .vc-item {
+  color: #05335e;
+}
+html[data-egg="aero"] .net-tip {
+  background: rgba(5, 43, 79, .9);
+  color: #eef9ff;
+}
+
+/* ── 右下角 Frutiger Aero 控制悬浮栏 ── */
+html[data-egg="aero"] .aero-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 40;
+  padding: 5px;
+  border-radius: 999px;
+}
+.aero-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .82);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .92) 0%, rgba(196, 238, 255, .72) 50%, rgba(132, 212, 248, .66) 100%);
+  color: #042b52;
+  font: inherit;
+  font-size: .76rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 10px rgba(4, 48, 92, .18);
+  transition: transform .2s cubic-bezier(.34, 1.56, .64, 1), filter .18s ease, box-shadow .18s ease;
+}
+.aero-pill-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+  box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(10, 118, 200, .32);
+}
+.aero-pill-btn:active {
+  transform: scale(.95);
+}
+.aero-pill-exit {
+  background: linear-gradient(180deg, rgba(212, 255, 194, .95) 0%, rgba(114, 216, 102, .85) 50%, rgba(62, 178, 72, .82) 100%);
+  color: #053615;
+}
+.aero-svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+@media (max-width: 760px) {
+  html[data-egg="aero"] .cluster-core,
+  html[data-egg="aero"] .cluster[data-cluster="sites"] .cluster-core,
+  html[data-egg="aero"] .neb-cloud.c1,
+  html[data-egg="aero"] .neb-cloud.c2,
+  html[data-egg="aero"] .cluster[data-cluster="sites"] .neb-cloud.c1,
+  html[data-egg="aero"] .cluster[data-cluster="sites"] .neb-cloud.c2 {
+    width: 162px;
+    height: 162px;
+    min-width: 162px;
+    min-height: 162px;
+  }
+  html[data-egg="aero"] .aero-dock {
+    right: 10px;
+    bottom: 12px;
+    padding: 4px;
+  }
+  .aero-pill-btn {
+    padding: 6px 10px;
+    font-size: .72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-egg="aero"] .aero-sunbeam,
+  html[data-egg="aero"] .neb-cloud.c1,
+  html[data-egg="aero"][data-aero-pop="1"] .cluster-core,
+  html[data-egg="aero"][data-aero-pop="1"] .hud-clock::after,
+  html[data-egg="aero"][data-aero-pop="1"] .search::after,
+  .aero-ripple-burst {
+    animation: none !important;
+  }
+}

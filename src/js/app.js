@@ -323,27 +323,435 @@
   }
 
   /* ---------------------------------------------------------
-     5b. 设置弹窗 + 神秘码（2026-10-14 新增；2026-12-20 保留为彩蛋入口）
+     5b. 设置弹窗 + 神秘码 + Frutiger Aero 彩蛋（方案 A：深空注水 · 气泡漫顶）
      骨架与「关于」完全一致（三条关闭路径 + 焦点归还）。
      后续新增彩蛋只需在 EASTER_EGGS 中登记 `小写码: function() { ... }` 即可。
      --------------------------------------------------------- */
-  var EASTER_EGGS = {};
+  var AERO_BGS = [
+    { id: "vista", zh: "极光", en: "Aurora" },
+    { id: "hill",  zh: "草坡", en: "Meadow" },
+    { id: "ocean", zh: "深海", en: "Ocean" }
+  ];
+  var aeroAnimating = false;
+  var aeroAudioCtx = null;
+
+  function isAeroActive() {
+    return document.documentElement.getAttribute("data-egg") === "aero";
+  }
+
+  function currentAeroBg() {
+    var v = document.documentElement.getAttribute("data-aero-bg");
+    return (v === "hill" || v === "ocean") ? v : "vista";
+  }
+
+  function syncAeroChrome() {
+    var active = isAeroActive();
+    var dock = $("#aeroDock");
+    if (dock) dock.hidden = !active;
+    var bar = $("#aeroSettingBar");
+    if (bar) bar.hidden = !active;
+    var bgLbl = $("#aeroBgLabel");
+    if (bgLbl) {
+      var cur = currentAeroBg();
+      var isEn = document.documentElement.lang === "en";
+      var found = AERO_BGS[0];
+      for (var i = 0; i < AERO_BGS.length; i++) {
+        if (AERO_BGS[i].id === cur) { found = AERO_BGS[i]; break; }
+      }
+      bgLbl.textContent = isEn ? found.en : found.zh;
+    }
+  }
+
+  function getAeroAudioCtx() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!aeroAudioCtx) aeroAudioCtx = new AC();
+      if (aeroAudioCtx.state === "suspended") aeroAudioCtx.resume();
+      return aeroAudioCtx;
+    } catch (e) { return null; }
+  }
+
+  /* Web Audio 轻柔水波涌起声（配合方案 A 注水/退潮液面，0 外部依赖） */
+  function synthWaterSurge(entering) {
+    var ac = getAeroAudioCtx();
+    if (!ac) return;
+    try {
+      var dur = entering ? 1.05 : 0.78;
+      var len = Math.floor(ac.sampleRate * dur);
+      var buf = ac.createBuffer(1, len, ac.sampleRate);
+      var ch = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.45;
+      var src = ac.createBufferSource();
+      src.buffer = buf;
+      var filt = ac.createBiquadFilter();
+      filt.type = "bandpass";
+      filt.Q.value = 2.6;
+      var now = ac.currentTime;
+      filt.frequency.setValueAtTime(entering ? 240 : 1250, now);
+      filt.frequency.exponentialRampToValueAtTime(entering ? 1480 : 210, now + dur);
+      var gain = ac.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.055, now + dur * 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      src.connect(filt);
+      filt.connect(gain);
+      gain.connect(ac.destination);
+      src.start(now);
+      src.stop(now + dur + 0.02);
+    } catch (e) {}
+  }
+
+  /* Web Audio 兜底清脆和弦 / 气泡啵声（Safari 等不支持 OGG Vorbis 时自动无缝接管） */
+  function synthAeroFallback(kind) {
+    var ac = getAeroAudioCtx();
+    if (!ac) return;
+    try {
+      var now = ac.currentTime;
+      if (kind === "pop") {
+        var osc = ac.createOscillator();
+        var g = ac.createGain();
+        osc.type = "sine";
+        var base = 420 + Math.random() * 140;
+        osc.frequency.setValueAtTime(base, now);
+        osc.frequency.exponentialRampToValueAtTime(base * 2.15, now + 0.085);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.11, now + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.11);
+        osc.connect(g);
+        g.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } else {
+        /* 2007 Vista/Wii 风 Cmaj9 晶莹上行琶音 */
+        var notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+        for (var n = 0; n < notes.length; n++) {
+          var o = ac.createOscillator();
+          var gn = ac.createGain();
+          o.type = "sine";
+          var t0 = now + n * 0.075;
+          o.frequency.setValueAtTime(notes[n], t0);
+          gn.gain.setValueAtTime(0.001, t0);
+          gn.gain.linearRampToValueAtTime(0.06, t0 + 0.02);
+          gn.gain.exponentialRampToValueAtTime(0.0006, t0 + 0.72);
+          o.connect(gn);
+          gn.connect(ac.destination);
+          o.start(t0);
+          o.stop(t0 + 0.75);
+        }
+      }
+    } catch (e) {}
+  }
+
+  function playAeroSound(kind) {
+    try {
+      var src = kind === "pop" ? "media/aero/bubble-pop.ogg" : "media/aero/aero-chime.ogg";
+      var a = new Audio(src);
+      a.volume = kind === "pop" ? 0.42 : 0.46;
+      if (kind === "pop") {
+        try { a.playbackRate = 0.92 + Math.random() * 0.22; } catch (e) {}
+      }
+      var p = a.play();
+      if (p && p.catch) {
+        p.catch(function () { synthAeroFallback(kind); });
+      }
+    } catch (e) {
+      synthAeroFallback(kind);
+    }
+  }
+
+  function spawnAeroRipple(x, y) {
+    var layer = $("#aeroRippleLayer");
+    if (!layer || !isAeroActive()) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var el = document.createElement("span");
+    el.className = "aero-ripple-burst";
+    el.style.left = Math.round(x) + "px";
+    el.style.top = Math.round(y) + "px";
+    layer.appendChild(el);
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 1220);
+  }
+
+  function preloadAeroImages() {
+    var bg = currentAeroBg();
+    var urls = [
+      "img/aero/bg-" + bg + ".webp",
+      "img/aero/orb-crystal.webp",
+      "img/aero/orb-soap.webp",
+      "img/aero/orb-glass.webp"
+    ];
+    for (var i = 0; i < urls.length; i++) {
+      var im = new Image();
+      im.src = urls[i];
+    }
+  }
+
+  /* 方案 A 核心：深空注水 · 气泡漫顶（入场）/ 退潮归星（离场） */
+  function runAeroFloodTransition(entering, onMidpoint, onDone) {
+    var cv = $("#aeroFlood");
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!cv || !cv.getContext || reduced) {
+      if (onMidpoint) onMidpoint();
+      if (onDone) onDone();
+      return;
+    }
+
+    aeroAnimating = true;
+    cv.hidden = false;
+    var ctx = cv.getContext("2d");
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = window.innerWidth;
+    var H = window.innerHeight;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var bubbles = [];
+    var bCount = Math.min(96, Math.max(54, Math.round(W / 14)));
+    for (var i = 0; i < bCount; i++) {
+      bubbles.push({
+        x: Math.random() * W,
+        offsetY: Math.random() * (H * 0.95),
+        r: 4 + Math.random() * 19,
+        swayAmp: 8 + Math.random() * 20,
+        swaySpd: 0.0028 + Math.random() * 0.004,
+        phase: Math.random() * Math.PI * 2,
+        riseBoost: 0.25 + Math.random() * 0.85,
+        hue: Math.random() < 0.35 ? "165, 255, 224" : "195, 246, 255"
+      });
+    }
+
+    var riseMs = entering ? 1120 : 860;
+    var flashMs = entering ? 560 : 280;
+    var totalMs = riseMs + flashMs;
+    var tStart = performance.now();
+    var midpointFired = false;
+
+    synthWaterSurge(entering);
+
+    function easeInOutCubic(t) {
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function drawWavePath(yBase, amp, freq, phase, step) {
+      ctx.beginPath();
+      ctx.moveTo(0, H + 40);
+      for (var x = 0; x <= W + step; x += step) {
+        var wy = yBase
+          + Math.sin(x * freq + phase) * amp
+          + Math.sin(x * freq * 1.85 - phase * 1.35) * (amp * 0.42);
+        ctx.lineTo(x, wy);
+      }
+      ctx.lineTo(W + step, H + 40);
+      ctx.closePath();
+    }
+
+    function stepFrame(now) {
+      var elapsed = now - tStart;
+      ctx.clearRect(0, 0, W, H);
+
+      if (elapsed <= riseMs) {
+        var p = Math.min(1, elapsed / riseMs);
+        var e = easeInOutCubic(p);
+        var waterY = entering
+          ? (H + 56) - (H + 150) * e
+          : (-90) + (H + 150) * e;
+
+        if (!midpointFired && p >= 0.50) {
+          midpointFired = true;
+          if (onMidpoint) onMidpoint();
+          if (entering) playAeroSound("chime");
+        }
+
+        var waveAmp = (1 - Math.abs(p - 0.5) * 1.45) * 26 + 8;
+        var phase = elapsed * 0.0068;
+
+        /* 后层碧绿极光浪 */
+        drawWavePath(waterY - 12, waveAmp * 0.92, 0.0052, -phase * 0.85, 24);
+        var bgGrad = ctx.createLinearGradient(0, waterY - 30, 0, H);
+        bgGrad.addColorStop(0, "rgba(116, 242, 224, 0.44)");
+        bgGrad.addColorStop(0.45, "rgba(22, 184, 232, 0.42)");
+        bgGrad.addColorStop(1, "rgba(10, 108, 194, 0.52)");
+        ctx.fillStyle = bgGrad;
+        ctx.fill();
+
+        /* 前层晴空水幕主体 */
+        drawWavePath(waterY, waveAmp, 0.0064, phase, 20);
+        var fgGrad = ctx.createLinearGradient(0, waterY, 0, H);
+        fgGrad.addColorStop(0, "rgba(222, 252, 255, 0.72)");
+        fgGrad.addColorStop(0.14, "rgba(62, 208, 250, 0.52)");
+        fgGrad.addColorStop(0.62, "rgba(14, 134, 214, 0.48)");
+        fgGrad.addColorStop(1, "rgba(8, 86, 168, 0.58)");
+        ctx.fillStyle = fgGrad;
+        ctx.fill();
+
+        /* 浪尖白色镜面高光脊线 */
+        ctx.beginPath();
+        for (var x = 0; x <= W + 20; x += 20) {
+          var wy = waterY
+            + Math.sin(x * 0.0064 + phase) * waveAmp
+            + Math.sin(x * 0.0064 * 1.85 - phase * 1.35) * (waveAmp * 0.42);
+          if (x === 0) ctx.moveTo(x, wy);
+          else ctx.lineTo(x, wy);
+        }
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.lineWidth = 4;
+        ctx.shadowColor = "rgba(145, 246, 255, 0.95)";
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        /* 水幕内翻涌上浮的高光气泡 */
+        for (var bi = 0; bi < bubbles.length; bi++) {
+          var b = bubbles[bi];
+          var by = waterY + b.offsetY - elapsed * 0.09 * b.riseBoost;
+          if (by < waterY - b.r * 0.5 || by > H + b.r) continue;
+          var bx = b.x + Math.sin(elapsed * b.swaySpd + b.phase) * b.swayAmp;
+          var bGrad = ctx.createRadialGradient(
+            bx - b.r * 0.32, by - b.r * 0.34, b.r * 0.08,
+            bx, by, b.r
+          );
+          bGrad.addColorStop(0, "rgba(255, 255, 255, 0.94)");
+          bGrad.addColorStop(0.35, "rgba(" + b.hue + ", 0.36)");
+          bGrad.addColorStop(0.84, "rgba(110, 232, 255, 0.16)");
+          bGrad.addColorStop(1, "rgba(255, 255, 255, 0.78)");
+          ctx.fillStyle = bGrad;
+          ctx.beginPath();
+          ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        /* 破晓日晕化开（入场）或余波淡出（退场） */
+        var fp = Math.min(1, (elapsed - riseMs) / flashMs);
+        var fade = 1 - fp;
+        if (entering) {
+          var wash = ctx.createRadialGradient(W * 0.84, H * 0.08, 12, W * 0.68, H * 0.25, Math.max(W, H) * 1.15);
+          wash.addColorStop(0, "rgba(255, 255, 236, " + (0.82 * fade).toFixed(3) + ")");
+          wash.addColorStop(0.38, "rgba(138, 240, 255, " + (0.46 * fade).toFixed(3) + ")");
+          wash.addColorStop(1, "rgba(20, 165, 224, " + (0.28 * fade).toFixed(3) + ")");
+          ctx.fillStyle = wash;
+          ctx.fillRect(0, 0, W, H);
+        } else {
+          ctx.fillStyle = "rgba(8, 24, 48, " + (0.22 * fade).toFixed(3) + ")";
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+
+      if (elapsed < totalMs) {
+        requestAnimationFrame(stepFrame);
+      } else {
+        ctx.clearRect(0, 0, W, H);
+        cv.hidden = true;
+        aeroAnimating = false;
+        if (onDone) onDone();
+      }
+    }
+
+    requestAnimationFrame(stepFrame);
+  }
+
+  function applyAeroState(active) {
+    if (active) {
+      document.documentElement.setAttribute("data-egg", "aero");
+      try { localStorage.setItem("uvEgg", "aero"); } catch (e) {}
+    } else {
+      document.documentElement.removeAttribute("data-egg");
+      document.documentElement.removeAttribute("data-aero-pop");
+      try { localStorage.removeItem("uvEgg"); } catch (e) {}
+    }
+    syncAeroChrome();
+    if (typeof refreshClusters === "function") refreshClusters();
+    try { document.dispatchEvent(new CustomEvent("uv:egg", { detail: { egg: active ? "aero" : "" } })); } catch (e) {}
+  }
+
+  function cycleAeroBackdrop() {
+    var cur = currentAeroBg();
+    var idx = 0;
+    for (var i = 0; i < AERO_BGS.length; i++) {
+      if (AERO_BGS[i].id === cur) { idx = i; break; }
+    }
+    var next = AERO_BGS[(idx + 1) % AERO_BGS.length].id;
+    if (next === "vista") document.documentElement.removeAttribute("data-aero-bg");
+    else document.documentElement.setAttribute("data-aero-bg", next);
+    try { localStorage.setItem("uvAeroBg", next); } catch (e) {}
+    syncAeroChrome();
+    playAeroSound("pop");
+  }
 
   var settingsBtn = $("#settingsBtn");
   var settingsModal = $("#settingsModal");
+  var lastFocusS = null;
+
+  function closeSettingsModal() {
+    if (!settingsModal) return;
+    settingsModal.hidden = true;
+    setMsg(null);
+    if (lastFocusS && lastFocusS.focus) lastFocusS.focus();
+  }
+
+  function enterAeroMode() {
+    if (aeroAnimating) return "again";
+    if (isAeroActive()) {
+      cycleAeroBackdrop();
+      return "switched";
+    }
+    preloadAeroImages();
+    closeSettingsModal();
+    runAeroFloodTransition(
+      true,
+      function () {
+        applyAeroState(true);
+        document.documentElement.setAttribute("data-aero-pop", "1");
+      },
+      function () {
+        setTimeout(function () {
+          document.documentElement.removeAttribute("data-aero-pop");
+        }, 1250);
+      }
+    );
+    return "ok";
+  }
+
+  function exitAeroMode() {
+    if (aeroAnimating || !isAeroActive()) return "again";
+    playAeroSound("pop");
+    closeSettingsModal();
+    runAeroFloodTransition(
+      false,
+      function () { applyAeroState(false); },
+      null
+    );
+    return "exit";
+  }
+
+  var EASTER_EGGS = {
+    "aero": enterAeroMode,
+    "frutiger": enterAeroMode,
+    "frutiger aero": enterAeroMode,
+    "vista": enterAeroMode,
+    "2007": enterAeroMode,
+    "cosmos": exitAeroMode,
+    "space": exitAeroMode,
+    "reset": exitAeroMode,
+    "exit": exitAeroMode
+  };
 
   /* 反馈文案：两种语言各一份，跟着 data-zh/data-en 的当前语言走。 */
   var MSG = {
-    ok:    { zh: "彩蛋已触发 —— 看看页面吧。", en: "Easter egg unlocked — take a look around." },
-    again: { zh: "已经解锁过了。",             en: "Already unlocked." },
-    miss:  { zh: "这个码不对。再想想？",        en: "That code doesn't match. Try again?" }
+    ok:       { zh: "彩蛋已触发 —— 欢迎回到 2007。",       en: "Unlocked — welcome back to 2007." },
+    switched: { zh: "已经在 Frutiger Aero 中，已为你切换场景。", en: "Already in Frutiger Aero — switched backdrop." },
+    exit:     { zh: "气泡已戳破 —— 退潮返回深空。",       en: "Bubble popped — returning to deep space." },
+    again:    { zh: "已经处于该状态。",                   en: "Already in this mode." },
+    miss:     { zh: "这个码不对。再想想？",               en: "That code doesn't match. Try again?" }
   };
 
   function setMsg(key) {
     var el = $("#secretMsg");
     if (!el) return;
     var lang = document.documentElement.lang === "en" ? "en" : "zh";
-    el.textContent = key ? MSG[key][lang] : "";
+    el.textContent = (key && MSG[key]) ? MSG[key][lang] : "";
     if (key === "miss") el.classList.add("is-miss");
     else el.classList.remove("is-miss");
   }
@@ -358,7 +766,7 @@
 
     if (typeof handler === "function") {
       var res = handler();
-      setMsg(res === "again" ? "again" : "ok");
+      if (settingsModal && !settingsModal.hidden) setMsg(res || "ok");
       input.value = "";
     } else {
       setMsg("miss");
@@ -366,10 +774,9 @@
   }
 
   if (settingsBtn && settingsModal) {
-    var lastFocusS = null;
-
     function openSettings() {
       lastFocusS = document.activeElement;
+      syncAeroChrome();
       settingsModal.hidden = false;
       /* 打开时先把上一次的反馈清掉 —— 否则上次的「这个码不对」
          会留在框里，看着像这次也错了。 */
@@ -382,17 +789,11 @@
       }
     }
 
-    function closeSettings() {
-      settingsModal.hidden = true;
-      setMsg(null);
-      if (lastFocusS && lastFocusS.focus) lastFocusS.focus();
-    }
-
     settingsBtn.addEventListener("click", openSettings);
 
     var closersS = settingsModal.querySelectorAll("[data-modal-close]");
     for (var si = 0; si < closersS.length; si++) {
-      closersS[si].addEventListener("click", closeSettings);
+      closersS[si].addEventListener("click", closeSettingsModal);
     }
 
     var secretSubmit = $("#secretSubmit");
@@ -416,9 +817,20 @@
     }
 
     document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !settingsModal.hidden) closeSettings();
+      if (e.key === "Escape" && !settingsModal.hidden) closeSettingsModal();
     });
   }
+
+  var aeroBgBtn = $("#aeroBgBtn");
+  if (aeroBgBtn) aeroBgBtn.addEventListener("click", cycleAeroBackdrop);
+  var aeroExitBtn = $("#aeroExitBtn");
+  if (aeroExitBtn) aeroExitBtn.addEventListener("click", exitAeroMode);
+  var aeroModalBgBtn = $("#aeroModalBgBtn");
+  if (aeroModalBgBtn) aeroModalBgBtn.addEventListener("click", cycleAeroBackdrop);
+  var aeroModalExitBtn = $("#aeroModalExitBtn");
+  if (aeroModalExitBtn) aeroModalExitBtn.addEventListener("click", exitAeroMode);
+  document.addEventListener("uv:lang", syncAeroChrome);
+  syncAeroChrome();
 
   /* ---------------------------------------------------------
      6. 点击复制（QQ 号）
@@ -1131,10 +1543,15 @@
   function refreshClusters() {
     if (!clusterEls || !clusterEls.length) return;
     var isEn = document.documentElement.lang === "en";
+    var isAero = isAeroActive();
     clusterEls.forEach(function (cl) {
       var sats = visibleSats(cl);
       var cntEl = cl.querySelector(".cluster-count");
-      if (cntEl) cntEl.textContent = isEn ? (sats.length + " stars") : (sats.length + " 颗星");
+      if (cntEl) {
+        cntEl.textContent = isAero
+          ? (isEn ? (sats.length + " bubbles") : (sats.length + " 颗气泡"))
+          : (isEn ? (sats.length + " stars") : (sats.length + " 颗星"));
+      }
       var dotsEl = cl.querySelector(".cluster-dots");
       if (dotsEl && dotsEl.childElementCount !== sats.length) {
         dotsEl.innerHTML = "";
@@ -1204,6 +1621,11 @@
       if (core) {
         core.addEventListener("click", function (ev) {
           ev.stopPropagation();
+          if (isAeroActive()) {
+            playAeroSound("pop");
+            var rect = core.getBoundingClientRect();
+            spawnAeroRipple(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          }
           setActiveCluster(cl);
         });
       }
@@ -1219,7 +1641,7 @@
     if (nebVideos.length) {
       var visibleSet = new Set(nebVideos);
       var syncNebVideos = function () {
-        var hidden = document.hidden;
+        var hidden = document.hidden || isAeroActive();
         nebVideos.forEach(function (v) {
           if (hidden || !visibleSet.has(v)) {
             if (!v.paused && v.pause) v.pause();
@@ -1240,6 +1662,8 @@
         nebVideos.forEach(function (v) { vidIO.observe(v); });
       }
       document.addEventListener("visibilitychange", syncNebVideos);
+      document.addEventListener("uv:egg", syncNebVideos);
+      if (isAeroActive()) syncNebVideos();
     }
     positionNebulaSystem(true);
 
@@ -1264,13 +1688,13 @@
     refreshClusters();
   }
 
-  /* 星空画布：闪烁星点 + 偶发装饰流星 */
+  /* 星空画布：深空闪烁星点+流星 ／ Frutiger Aero 态自动切为上浮肥皂泡与柔焦光斑 */
   (function initUvStars() {
     var cv = $("#uvStars");
     if (!cv || !cv.getContext) return;
     var ctx = cv.getContext("2d");
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var W = 0, H = 0, stars = [], meteors = [];
+    var W = 0, H = 0, stars = [], meteors = [], bubbles = [], bokehs = [];
 
     function resize() {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1292,6 +1716,31 @@
           par: 0.03 + Math.random() * 0.09
         });
       }
+      bubbles = [];
+      var bCount = Math.min(44, Math.max(22, Math.round((W * H) / 36000)));
+      for (var bi = 0; bi < bCount; bi++) {
+        bubbles.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 6 + Math.random() * 20,
+          vy: 0.28 + Math.random() * 0.72,
+          sway: 10 + Math.random() * 24,
+          ph: Math.random() * Math.PI * 2,
+          sp: 0.007 + Math.random() * 0.014,
+          tint: bi % 3 === 0 ? "172, 255, 224" : (bi % 3 === 1 ? "185, 240, 255" : "238, 226, 255")
+        });
+      }
+      bokehs = [];
+      for (var ki = 0; ki < 12; ki++) {
+        bokehs.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: 36 + Math.random() * 72,
+          a: 0.06 + Math.random() * 0.11,
+          ph: Math.random() * Math.PI * 2,
+          sp: 0.004 + Math.random() * 0.007
+        });
+      }
     }
 
     function spawnMeteor() {
@@ -1308,8 +1757,64 @@
     }
 
     var frame = 0;
+    function drawAeroBubbles() {
+      for (var k = 0; k < bokehs.length; k++) {
+        var bk = bokehs[k];
+        if (!reduced) bk.ph += bk.sp;
+        var ba = bk.a * (0.65 + 0.35 * Math.sin(bk.ph));
+        var kg = ctx.createRadialGradient(bk.x, bk.y, 0, bk.x, bk.y, bk.r);
+        kg.addColorStop(0, "rgba(255, 255, 255, " + ba.toFixed(3) + ")");
+        kg.addColorStop(0.6, "rgba(182, 246, 255, " + (ba * 0.45).toFixed(3) + ")");
+        kg.addColorStop(1, "rgba(182, 246, 255, 0)");
+        ctx.fillStyle = kg;
+        ctx.beginPath();
+        ctx.arc(bk.x, bk.y, bk.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (var i = 0; i < bubbles.length; i++) {
+        var b = bubbles[i];
+        if (!reduced) {
+          b.y -= b.vy;
+          b.ph += b.sp;
+          if (b.y < -b.r - 12) {
+            b.y = H + b.r + Math.random() * 40;
+            b.x = Math.random() * W;
+          }
+        }
+        var bx = b.x + Math.sin(b.ph) * b.sway;
+        var g = ctx.createRadialGradient(
+          bx - b.r * 0.34, b.y - b.r * 0.34, b.r * 0.06,
+          bx, b.y, b.r
+        );
+        g.addColorStop(0, "rgba(255, 255, 255, 0.85)");
+        g.addColorStop(0.26, "rgba(" + b.tint + ", 0.24)");
+        g.addColorStop(0.78, "rgba(" + b.tint + ", 0.08)");
+        g.addColorStop(1, "rgba(255, 255, 255, 0.68)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(bx, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.56)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        /* 左上角月牙高光点 */
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.beginPath();
+        ctx.arc(bx - b.r * 0.34, b.y - b.r * 0.34, Math.max(1.3, b.r * 0.16), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     function draw() {
       ctx.clearRect(0, 0, W, H);
+      if (isAeroActive()) {
+        drawAeroBubbles();
+        if (!reduced) requestAnimationFrame(draw);
+        return;
+      }
+
       var light = document.documentElement.getAttribute("data-theme") === "light";
       var sy = window.scrollY || 0;
       var starRgb = light ? "115, 92, 62" : "238, 240, 255";
@@ -1355,6 +1860,7 @@
     resize();
     draw();
     window.addEventListener("resize", resize);
+    document.addEventListener("uv:egg", function () { if (reduced) draw(); });
   })();
 
   /* ---------------------------------------------------------

@@ -39,7 +39,7 @@
   #       比「不写」（= 默认 self 但语义靠默认值）更明确，也便于以后审计。
   Permissions-Policy: camera=(), microphone=(), geolocation=(self)
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com 'sha256-RVdrDoRc6OZ9taqc7qjNbacbY9/tcfn9N8iwidKS4Yk=' 'sha256-jPycHagpqVXOlyYiiU7bWb2WTm2qTRvVHZMkzl11dEg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google.com; font-src 'self'; connect-src 'self' https://api.open-meteo.com https://cloudflareinsights.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com 'sha256-RVdrDoRc6OZ9taqc7qjNbacbY9/tcfn9N8iwidKS4Yk=' 'sha256-EGh7albshXMt52mJiWEfsXGu5V7HEFt31vKA2jWc1DY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.google.com; font-src 'self'; connect-src 'self' https://api.open-meteo.com https://cloudflareinsights.com; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
 
 # ↓ 以下是缓存策略，规则之间互不重叠
 
@@ -115,4 +115,11 @@
 
 # 星云动态循环视频（透明 VP9 WebM + MP4 兜底，30 天缓存）
 /media/nebula/*
+  Cache-Control: public, max-age=2592000
+
+# Frutiger Aero 彩蛋图资与短音效（仅解锁彩蛋后按需加载，30 天缓存）
+/img/aero/*.webp
+  Cache-Control: public, max-age=2592000
+
+/media/aero/*
   Cache-Control: public, max-age=2592000
