@@ -727,628 +727,514 @@
   }
 
   /* ---------------------------------------------------------
-     5c. 形态 C：8 位 AI 娘彩蛋（专属召唤特效 + Salt 立绘浮层
-         + 底部像素伴游 + 8/8 剪影图鉴 + 全员茶话会）
-     默认访客首屏零图资请求；仅在输入神秘码 / 打开设置图鉴 / 已保存伴游时按需加载。
+     5c. 星空极简星座彩蛋（2026-12-20）
+         摒弃立绘与像素挂件：仅在夜空 #uvStars 背后以极简星点与星轨连线，
+         为已解锁的角色分配互不重叠的随机天区，并异步随机错峰点亮。
+         零图片请求；纯 Canvas + 设置弹窗纯矢量 SVG 迷你星图。
      --------------------------------------------------------- */
   var AI_ORDER = ["gpt", "gemini", "deepseek", "claude", "glm", "qwen", "grok", "kimi"];
 
-  var AI_GIRLS = {
+  var AI_CONSTELLATIONS = {
     gpt: {
-      id: "gpt",
-      name: "GPT",
-      tag: "SPIRAL · 01",
-      color: "#cfc4ff",
-      rgb: "207, 196, 255",
-      fx: "spiral",
-      notes: [523.25, 659.25, 783.99, 1046.5],
-      role: { zh: "龙娘 · 通用多面手", en: "Dragon Scholar · Generalist" },
+      id: "gpt", name: "GPT", zh: "龙娘", color: "#cfc4ff", rgb: "207, 196, 255",
+      notes: [523.25, 659.25, 783.99],
       aliases: ["gpt", "chatgpt", "openai", "龙娘", "gpt4", "gpt5"],
-      lines: {
-        zh: [
-          "好啦，今天想先拆解哪个脑洞？分点列出还是直接动手？",
-          "四团星云都帮你排好了，先把最想点开的那颗星告诉我吧。",
-          "刚才好像听见 Gemini 又在炫耀上下文长度了……切，结构清晰才最重要。",
-          "要是写代码卡壳了，把报错整段丢过来，我陪你一行行捋。",
-          "嗯？双击我还可以再看大立绘哦，偶尔也想认真亮相一下嘛。"
-        ],
-        en: [
-          "Ready! Which idea are we breaking down today — outline first or jump straight in?",
-          "All four nebulae are lined up for you. Pick your first star.",
-          "Did Gemini brag about context length again? Structure still wins.",
-          "Stuck on a bug? Drop the traceback here and we'll untangle it line by line.",
-          "Double-click me anytime if you want to see the full portrait again."
-        ]
-      }
+      stars: [[-0.237,-1.0,3],[-0.387,-0.263,1],[-0.632,0.016,2],[-0.456,0.01,2],[-0.517,0.237,1],[-0.332,0.445,1],[-0.413,0.776,1],[-0.551,0.917,1],[-0.373,0.965,1],[-0.142,0.862,1],[-0.047,1.0,1],[0.03,0.862,2],[0.039,0.988,1],[0.165,0.908,1],[0.505,0.954,1],[0.632,0.58,1],[0.468,0.289,1],[0.563,0.203,1],[0.494,-0.027,2],[0.632,0.004,2],[0.367,-0.295,1],[0.275,-0.997,3],[0.134,-0.853,2],[-0.019,-1.0,2],[-0.134,-0.847,3]]
     },
     gemini: {
-      id: "gemini",
-      name: "Gemini",
-      tag: "TWIN-STAR · 02",
-      color: "#c098ff",
-      rgb: "192, 152, 255",
-      fx: "twinstar",
-      notes: [587.33, 739.99, 880.0, 1174.66],
-      walkFrames: 12,
-      walkFps: 10.5,
-      role: { zh: "双子猫娘 · 星光多模态", en: "Twin-Star Catgirl · Multimodal" },
+      id: "gemini", name: "Gemini", zh: "双子猫娘", color: "#c098ff", rgb: "192, 152, 255",
+      notes: [587.33, 739.99, 880.0],
       aliases: ["gemini", "双子", "猫娘", "双子猫娘", "google ai"],
-      lines: {
-        zh: [
-          "★ 双子星收到召唤！今天想看图、写代码，还是再偷偷加点新彩蛋喵？",
-          "顺带一提，这套立绘可是你自己挑的 Salt 画风，不许说不可爱！",
-          "整片星图我一眼就能全塞进上下文里，找哪个子站直接问我就行。",
-          "呼呼……如果切到 Frutiger Aero，气泡飘上来的时候耳朵都会被照亮呢。",
-          "别光戳我头啦，往搜索框打字我也会探头围观的喵！"
-        ],
-        en: [
-          "★ Twin-Star reporting in! Images, code, or sneaking in another easter egg today?",
-          "You picked this Saltystyle portrait yourself — no taking it back now!",
-          "Whole star map fits right inside my context window. Where to next?",
-          "Try switching to Frutiger Aero too — my cat ears glow under the bubbles!",
-          "Stop poking my ears and try typing in the search bar — I'll peek!"
-        ]
-      }
+      stars: [[-0.057,-1.0,3],[-0.13,-0.845,2],[-0.362,-0.88,2],[-0.432,-0.514,1],[-0.327,-0.306,1],[-0.584,-0.142,1],[-0.666,0.224,1],[-0.616,0.379,1],[-0.49,0.376,1],[-0.476,0.754,3],[-0.435,0.458,1],[-0.198,0.438,1],[-0.148,1.0,1],[-0.037,0.962,1],[-0.019,0.429,2],[0.116,1.0,2],[0.209,0.763,1],[0.136,0.429,2],[0.4,0.529,1],[0.391,0.754,2],[0.584,0.646,1],[0.514,0.414,1],[0.654,0.353,1],[0.654,-0.107,1],[0.35,-0.4,1],[0.397,-0.646,1],[0.256,-0.962,2],[-0.054,-0.871,3]]
     },
     deepseek: {
-      id: "deepseek",
-      name: "DeepSeek",
-      tag: "ABYSS · 03",
-      color: "#5cb8ff",
-      rgb: "92, 184, 255",
-      fx: "whale",
-      notes: [392.0, 493.88, 587.33, 783.99],
-      role: { zh: "鲸鱼女仆 · 深度求索", en: "Whale Maid · Deep Reasoning" },
+      id: "deepseek", name: "DeepSeek", zh: "鲸鱼女仆", color: "#5cb8ff", rgb: "92, 184, 255",
+      notes: [392.0, 493.88, 587.33],
       aliases: ["deepseek", "ds", "鲸鱼", "深度求索", "白米饭", "女仆"],
-      lines: {
-        zh: [
-          "潜航完毕，深度思考模式待命。……顺便，今天吃白米饭了吗？",
-          "前面两位吵起来的时候，我一般端着碗在后面安安静静把题算完。",
-          "把复杂问题拆成一步步推理链，再深的星海也总能游到彼岸。",
-          "小鲸鱼围裙今天也整理得干干净净，需要帮忙检索哪个站呢？",
-          "开源的力量就像深海暗流——安静，但总能托起整艘船。"
-        ],
-        en: [
-          "Surfaced and ready to reason. ...By the way, had plain white rice today?",
-          "While those two argue up front, I quietly finish the proof over a warm bowl.",
-          "Break hard problems into clean steps and even the deepest sea becomes clear.",
-          "Whale apron neatly pressed — which corner of the universe are we visiting?",
-          "Open weights move like deep ocean currents: quiet, steady, unstoppable."
-        ]
-      }
+      stars: [[-0.202,-1.0,3],[-0.32,-0.912,1],[-0.395,-0.505,1],[-0.491,-0.419,3],[-0.384,-0.355,2],[-0.534,-0.173,1],[-0.598,0.074,1],[-0.491,0.13,1],[-0.51,0.25,1],[-0.556,0.633,1],[-0.232,0.778,1],[-0.189,1.0,3],[-0.119,0.797,2],[0.05,1.0,2],[0.095,0.775,1],[0.395,0.622,1],[0.598,0.234,2],[0.416,0.159,2],[0.523,-0.023,1],[0.47,-0.162,1],[0.309,-0.376,2],[0.416,-0.451,2],[0.213,-0.783,1],[0.007,-0.906,1]]
     },
     claude: {
-      id: "claude",
-      name: "Claude",
-      tag: "DAISY · 04",
-      color: "#ff9e57",
-      rgb: "255, 158, 87",
-      fx: "amber",
-      notes: [440.0, 554.37, 659.25, 880.0],
-      role: { zh: "雏菊学者 · 细腻推敲", en: "Daisy Archivist · Craft & Care" },
+      id: "claude", name: "Claude", zh: "雏菊学者", color: "#ff9e57", rgb: "255, 158, 87",
+      notes: [440.0, 554.37, 659.25],
       aliases: ["claude", "anthropic", "雏菊"],
-      lines: {
-        zh: [
-          "晚上好，先泡杯热茶再开始吧。文字也好代码也好，慢一点反而更准。",
-          "刚翻了翻你的站群布局，留白和克制感把握得挺舒服呢。",
-          "动手改之前，我们先把边界条件理清楚，好不好？",
-          "花瓣落下来的时候别急着赶路，去摄影博客看看近期的照片也不错。",
-          "如果长文写到一半卡住，我可以帮你一起顺顺节奏。"
-        ],
-        en: [
-          "Good to see you. Steep some tea first — careful craft beats rushing.",
-          "Your cluster layout feels calm and intentional. Nice balance of space.",
-          "Before we ship a patch, shall we double-check the edge cases together?",
-          "Take a breather and browse the Photo Blog when the petals drift down.",
-          "Stuck midway through a draft? I'll help smooth out the rhythm."
-        ]
-      }
+      stars: [[-0.058,-1.0,3],[-0.293,-0.74,2],[-0.315,-0.347,1],[-0.548,0.175,2],[-0.368,0.25,2],[-0.55,0.697,1],[-0.368,0.818,1],[-0.162,0.842,1],[-0.119,1.0,3],[-0.039,0.871,2],[0.098,1.0,3],[0.141,0.853,1],[0.368,0.818,1],[0.529,0.719,1],[0.529,0.566,1],[0.344,0.25,2],[0.561,0.106,1],[0.518,-0.098,1],[0.411,-0.205,1],[0.304,-0.473,1],[0.261,-0.858,2],[0.1,-0.989,2]]
     },
     glm: {
-      id: "glm",
-      name: "GLM",
-      tag: "MIDNIGHT · 05",
-      color: "#b8d8cc",
-      rgb: "184, 216, 204",
-      fx: "ink",
-      notes: [493.88, 587.33, 739.99, 987.77],
-      role: { zh: "黑狐 · 淡定比赞", en: "Midnight Fox · Chill Thumbs-Up" },
+      id: "glm", name: "GLM", zh: "黑狐", color: "#b8d8cc", rgb: "184, 216, 204",
+      notes: [493.88, 587.33, 739.99],
       aliases: ["glm", "zhipu", "智谱", "清言", "黑狐"],
-      lines: {
-        zh: [
-          "（举起大拇指）嗯，这波星云和像素伴游搭得挺稳，给过。",
-          "眼罩随时备在头顶，写完这版就准时去睡，别熬通宵啊。",
-          "铃铛响一声说明一切正常，响两声——那八成是你又忘了 push。",
-          "要测整站巡检的话，我眯着眼也能给你挑出那两个真 Bug。",
-          "不急不躁，先存个档再折腾，黑狐的黄金法则。"
-        ],
-        en: [
-          "(Gives a calm thumbs-up) Nebulae plus pixel companions? Solid build.",
-          "Sleep mask is already on my head — finish this commit and get some rest.",
-          "One bell chime means all green. Two chimes means you forgot to push.",
-          "Need a site audit? I can spot the real bugs with my eyes half closed.",
-          "Save a checkpoint before experimenting. Golden rule of the fox."
-        ]
-      }
+      stars: [[-0.1,-1.0,2],[-0.486,-0.811,3],[-0.341,-0.699,2],[-0.311,-0.439,1],[-0.453,-0.155,1],[-0.551,0.144,1],[-0.431,0.261,2],[-0.584,0.535,1],[-0.595,0.669,1],[-0.45,0.792,1],[-0.187,0.828,1],[-0.146,1.0,3],[-0.062,0.836,2],[0.059,1.0,2],[0.111,0.825,1],[0.373,0.781,1],[0.584,0.636,1],[0.584,0.305,1],[0.409,0.196,2],[0.475,0.031,1],[0.256,-0.483,1],[0.234,-0.718,2],[0.387,-0.844,3]]
     },
     qwen: {
-      id: "qwen",
-      name: "Qwen",
-      tag: "PORCELAIN · 06",
-      color: "#79a8ff",
-      rgb: "121, 168, 255",
-      fx: "prism",
-      notes: [523.25, 587.33, 783.99, 1046.5],
-      role: { zh: "青花通义 · 折扇轻摇", en: "Porcelain Scholar · Fan & Prism" },
+      id: "qwen", name: "Qwen", zh: "青花通义", color: "#79a8ff", rgb: "121, 168, 255",
+      notes: [523.25, 587.33, 783.99],
       aliases: ["qwen", "千问", "通义", "通义千问"],
-      lines: {
-        zh: [
-          "折扇轻摇，清风自来。今天要不要顺便去看看 Qmarkdownx 的 FIM 微调笔记本？",
-          "隔壁那个 0.5B 补全模型用的可是我家的底座哦，跑起来轻巧得很！",
-          "云端算力、量化打包、代码补全，通通拿捏——摇扇子的时候手都不带抖的。",
-          "青花配深空也挺耐看吧？换到晴空 Aero 场景里更有江南烟雨味呢。",
-          "玩完彩蛋记得把待办清一清，我就在底边替你守着。"
-        ],
-        en: [
-          "A gentle wave of the fan — visiting the Qmarkdownx FIM notebook today?",
-          "Hey, that nimble 0.5B autocomplete model runs on my backbone, you know!",
-          "Quantizing, fine-tuning, coding — all handled without dropping the fan.",
-          "Blue-and-white porcelain fits deep space nicely, and bright Aero skies too.",
-          "Enjoy the easter eggs, then knock out your to-do list while I keep watch."
-        ]
-      }
+      stars: [[0.018,-1.0,2],[-0.223,-0.924,2],[-0.302,-0.781,1],[-0.242,-0.475,1],[-0.405,-0.242,1],[-0.627,-0.24,3],[-0.448,-0.164,2],[-0.551,-0.001,1],[-0.453,0.085,1],[-0.605,0.399,1],[-0.562,0.705,2],[-0.445,0.424,3],[-0.486,0.727,1],[-0.104,0.851,1],[-0.061,1.0,1],[0.442,0.737,1],[0.461,0.451,2],[0.537,0.751,2],[0.627,0.478,1],[0.475,0.104,1],[0.562,-0.001,1],[0.451,-0.153,2],[0.616,-0.24,3],[0.421,-0.253,1],[0.226,-0.813,1]]
     },
     grok: {
-      id: "grok",
-      name: "Grok",
-      tag: "GLITCH · 07",
-      color: "#ff6e7f",
-      rgb: "255, 110, 127",
-      fx: "glitch",
-      notes: [329.63, 415.3, 493.88, 659.25],
-      role: { zh: "暗黑叛逆 · 辛辣吐槽", en: "Rebellious Imp · Chaos Mode" },
+      id: "grok", name: "Grok", zh: "暗黑叛逆", color: "#ff6e7f", rgb: "255, 110, 127",
+      notes: [329.63, 415.3, 493.88],
       aliases: ["grok", "xai", "马斯克"],
-      lines: {
-        zh: [
-          "哟，终于想起输入我的名字了？我还以为你只顾着给那几只优等生写台词呢。",
-          "别搞那些四平八稳的客套话，直接说你想整什么大活！",
-          "测完硬件去 2048 搓两把？或者输入 party 把她们全叫出来看热闹！",
-          "红色故障条切进来那一瞬是不是超帅？承认吧！",
-          "要是谁又写出离谱的 bug，别慌——大不了笑着重来。"
-        ],
-        en: [
-          "Oh, finally typed my name? Thought you only wrote lines for the honor roll.",
-          "Skip the polite preamble — tell me what wild stunt we're pulling today!",
-          "Try typing 'party' next to drag all eight of us down here for chaos!",
-          "Admit it — that crimson glitch slash entrance was effortlessly cool.",
-          "If something explodes in prod, laugh it off and ship the fix faster."
-        ]
-      }
+      stars: [[-0.097,-1.0,2],[-0.171,-0.788,1],[-0.573,-0.425,3],[-0.416,-0.432,2],[-0.65,-0.014,1],[-0.539,0.22,1],[-0.662,0.26,2],[-0.533,0.386,1],[-0.364,0.201,3],[-0.588,0.653,1],[-0.425,0.803,1],[-0.143,0.803,1],[-0.106,1.0,1],[0.054,0.791,1],[0.118,1.0,2],[0.161,0.779,1],[0.386,0.806,1],[0.404,0.926,2],[0.588,0.641,1],[0.373,0.284,3],[0.521,0.398,1],[0.637,0.284,1],[0.521,0.207,1],[0.662,0.023,1],[0.429,-0.444,2],[0.613,-0.518,2],[0.462,-0.68,1],[0.278,-0.853,1]]
     },
     kimi: {
-      id: "kimi",
-      name: "Kimi",
-      tag: "LUNAR · 08",
-      color: "#9cb0ff",
-      rgb: "156, 176, 255",
-      fx: "moon",
-      notes: [659.25, 783.99, 987.77, 1318.51],
-      role: { zh: "月光棱镜 · 长卷拾光", en: "Lunar Prism · Long-Horizon" },
+      id: "kimi", name: "Kimi", zh: "月光棱镜", color: "#9cb0ff", rgb: "156, 176, 255",
+      notes: [659.25, 783.99, 987.77],
       aliases: ["kimi", "moonshot", "月之暗面", "月光"],
-      lines: {
-        zh: [
-          "月光穿过棱镜会折射出七色光，就像你这些年攒下的一个个子站。",
-          "不管文档拉到多长，翻到第两百万字我也帮你记得第一页写过什么。",
-          "深夜浏览星图的时候，耳机里放一首轻音乐会特别治愈哦。",
-          "悄悄告诉你，把八位剪影全部点亮之后，设置里会多出一个小惊喜。",
-          "音符落在斗篷上——今晚的灵感，我替你记在月之暗面了。"
-        ],
-        en: [
-          "Moonlight splits through a prism into a spectrum — just like your site cluster.",
-          "No matter how long the scroll grows, I still remember page one for you.",
-          "Exploring the star map late at night pairs wonderfully with quiet music.",
-          "Psst — light up all eight silhouettes in Settings for a special surprise.",
-          "Musical notes on a starry cape — your late-night ideas are safe with me."
-        ]
-      }
+      stars: [[-0.081,-1.0,2],[-0.334,-0.799,2],[-0.367,-0.381,1],[-0.576,-0.128,1],[-0.653,0.128,1],[-0.587,0.469,3],[-0.527,0.362,3],[-0.554,0.7,1],[-0.389,0.802,1],[-0.177,0.772,2],[-0.133,1.0,3],[-0.073,0.777,2],[0.067,1.0,2],[0.133,0.761,2],[0.323,0.813,1],[0.543,0.656,1],[0.477,0.516,1],[0.576,0.309,1],[0.653,0.103,1],[0.587,-0.161,1],[0.367,-0.436,1],[0.378,-0.799,2],[0.153,-0.934,1]]
     }
   };
 
-  var AI_PARTY_SCRIPTS = [
-    [
-      { id: "gpt",      zh: "先冷静，我们按「一、二、三」梳理架构优先级——", en: "Hold on, let's organize the architecture priorities into 1, 2, 3—" },
-      { id: "gemini",   zh: "等下！多模态和 2M 上下文我还没展示完呢喵！",   en: "Wait! I haven't finished showing off multimodal + 2M context yet!" },
-      { id: "deepseek", zh: "（端着大碗白米饭安静干饭）嗯，两位继续，这碗饭真香。", en: "(Calmly eating plain white rice) Carry on, you two. Great rice." }
-    ],
-    [
-      { id: "claude",   zh: "大家发版前记得检查一下 CSP 和移动端窄屏哦。",   en: "Let's check CSP and mobile viewports before pushing to prod, okay?" },
-      { id: "grok",     zh: "检查啥呀，直接 git push 冲了！炸了再修！",       en: "Skip the ceremony, smash git push! Fix it live if it sparks!" },
-      { id: "glm",      zh: "（扶稳眼罩比大拇指）先存个档再冲，稳。",         en: "(Adjusts sleep mask, thumbs up) Save a checkpoint first. Solid." }
-    ],
-    [
-      { id: "kimi",     zh: "今晚的星云轨迹和聊天记录，月亮都记在长卷里了。", en: "Tonight's orbits and banter are safely archived under moonlight." },
-      { id: "qwen",     zh: "（轻摇折扇）茶话会挺热闹，不过站长别忘了早点休息~", en: "(Waves fan) Lively tea party, just don't forget to sleep early~" },
-      { id: "gemini",   zh: "★ 检测到站长正在偷笑围观底部像素小人！",       en: "★ Detected the site owner grinning at the pixel companions!" }
-    ],
-    [
-      { id: "deepseek", zh: "说起来，隔壁器材库和 2048 好像也有我们的彩蛋呢。", en: "Come to think of it, Gear Index and 2048 have our cameos too." },
-      { id: "gpt",      zh: "universe 这边视野开阔，四团星云当背景挺气派的。", en: "Universe has the best view though — four nebulae as a backdrop." },
-      { id: "claude",   zh: "红茶刚沏好，各位慢用，今天也辛苦啦。",           en: "Fresh tea is poured. Take a breather, everyone — nice work today." }
-    ]
-  ];
-
   var aiDexRendered = false;
-  var aiPortraitState = { id: null, lineIdx: 0, autoTimer: null, mode: "summon" };
-  var aiPets = [];
-  var aiPetMode = null; /* null | "<id>" | "party" */
-  var aiPetRaf = null;
-  var aiPetLastTs = 0;
-  var aiPartyTimer = null;
-  var aiPartySubTimers = [];
-  var aiPartyScriptIdx = 0;
-  var aiSearchTimer = null;
+  var aiSkySlots = []; /* [{ id, x, y, r, rot, state, t, dur, ph, forced }] */
+  var aiSkyPtr = { x: -9999, y: -9999, nx: 0, ny: 0 };
+  var aiSkyDims = { w: window.innerWidth || 1280, h: window.innerHeight || 800 };
+  var aiSkyRedrawHook = null;
 
-  function loadAiDex() {
+  window.addEventListener("pointermove", function (ev) {
+    aiSkyPtr.x = ev.clientX;
+    aiSkyPtr.y = ev.clientY;
+    var w = window.innerWidth || 1280;
+    var h = window.innerHeight || 800;
+    aiSkyPtr.nx = (ev.clientX / w - 0.5) * 2;
+    aiSkyPtr.ny = (ev.clientY / h - 0.5) * 2;
+  }, { passive: true });
+
+  function loadAiList(key) {
     try {
-      var raw = localStorage.getItem("uvAiDex");
+      var raw = localStorage.getItem(key);
       if (!raw) return [];
       var arr = JSON.parse(raw);
       if (!Array.isArray(arr)) return [];
-      return arr.filter(function (id) { return Object.prototype.hasOwnProperty.call(AI_GIRLS, id); });
+      var out = [];
+      for (var i = 0; i < arr.length; i++) {
+        if (Object.prototype.hasOwnProperty.call(AI_CONSTELLATIONS, arr[i]) && out.indexOf(arr[i]) < 0) {
+          out.push(arr[i]);
+        }
+      }
+      return out;
     } catch (e) { return []; }
   }
 
-  function saveAiDex(arr) {
-    try { localStorage.setItem("uvAiDex", JSON.stringify(arr)); } catch (e) {}
+  function saveAiList(key, arr) {
+    try { localStorage.setItem(key, JSON.stringify(arr)); } catch (e) {}
   }
 
-  function markAiCollected(id) {
-    var dex = loadAiDex();
-    if (dex.indexOf(id) >= 0) return false;
-    dex.push(id);
-    saveAiDex(dex);
-    return true;
-  }
+  function loadAiDex() { return loadAiList("uvAiDex"); }
+  function loadAiSky() { return loadAiList("uvAiSky"); }
 
-  function playAiChime(id) {
+  /* 清理历史遗留的像素伴游键（如有） */
+  try { localStorage.removeItem("uvAiPet"); } catch (e) {}
+
+  function playStarChime(id) {
     var ac = getAeroAudioCtx();
     if (!ac) return;
-    var notes = (AI_GIRLS[id] && AI_GIRLS[id].notes) || [523.25, 659.25, 783.99, 1046.5];
+    var notes = (AI_CONSTELLATIONS[id] && AI_CONSTELLATIONS[id].notes) || [523.25, 659.25, 783.99];
     try {
       var now = ac.currentTime;
       for (var i = 0; i < notes.length; i++) {
         var o = ac.createOscillator();
         var g = ac.createGain();
-        o.type = id === "grok" ? "triangle" : "sine";
-        var t0 = now + i * (id === "grok" ? 0.055 : 0.072);
+        o.type = "sine";
+        var t0 = now + i * 0.095;
         o.frequency.setValueAtTime(notes[i], t0);
-        g.gain.setValueAtTime(0.001, t0);
-        g.gain.linearRampToValueAtTime(0.052, t0 + 0.018);
-        g.gain.exponentialRampToValueAtTime(0.0006, t0 + 0.54);
+        g.gain.setValueAtTime(0.0008, t0);
+        g.gain.linearRampToValueAtTime(0.036, t0 + 0.024);
+        g.gain.exponentialRampToValueAtTime(0.0005, t0 + 0.85);
         o.connect(g);
         g.connect(ac.destination);
         o.start(t0);
-        o.stop(t0 + 0.56);
+        o.stop(t0 + 0.88);
       }
     } catch (e) {}
   }
 
-  function playAiHopBlip(id) {
-    var ac = getAeroAudioCtx();
-    if (!ac) return;
-    var base = (AI_GIRLS[id] && AI_GIRLS[id].notes && AI_GIRLS[id].notes[1]) || 620;
-    try {
-      var now = ac.currentTime;
-      var o = ac.createOscillator();
-      var g = ac.createGain();
-      o.type = "sine";
-      o.frequency.setValueAtTime(base * 0.88, now);
-      o.frequency.exponentialRampToValueAtTime(base * 1.38, now + 0.085);
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(0.045, now + 0.012);
-      g.gain.exponentialRampToValueAtTime(0.0006, now + 0.12);
-      o.connect(g);
-      g.connect(ac.destination);
-      o.start(now);
-      o.stop(now + 0.13);
-    } catch (e) {}
+  function constellationRadius(W, H) {
+    var base = Math.min(W, H);
+    if (W <= 640) return Math.round(Math.max(42, Math.min(54, base * 0.125)));
+    return Math.round(Math.max(64, Math.min(82, base * 0.090)));
   }
 
-  /* 8 位角色 + 茶话会专属全屏召唤特效（~1.15s，纯原生 Canvas） */
-  function runAiSummonFx(id) {
-    var cv = $("#aiFxCanvas");
-    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!cv || !cv.getContext || reduced) return;
-
-    var info = AI_GIRLS[id] || { color: "#c098ff", rgb: "192, 152, 255", fx: "party" };
-    var fxType = id === "party" ? "party" : info.fx;
-    var ctx = cv.getContext("2d");
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W = window.innerWidth;
-    var H = window.innerHeight;
-    cv.width = Math.round(W * dpr);
-    cv.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    cv.hidden = false;
-
-    var dur = fxType === "party" ? 1350 : 1120;
-    var t0 = performance.now();
-    var cx = W * 0.5;
-    var cy = H * 0.56;
-    var seeds = [];
-    for (var i = 0; i < 38; i++) {
-      seeds.push({
-        a: (Math.PI * 2 * i) / 38 + Math.random() * 0.25,
-        r: 40 + Math.random() * Math.min(W, H) * 0.42,
-        s: 2 + Math.random() * 5,
-        x: Math.random() * W,
-        y: Math.random() * H,
-        sp: 0.6 + Math.random() * 1.1,
-        c: AI_GIRLS[AI_ORDER[i % AI_ORDER.length]].color
+  /* 读取屏幕上四团星云的实际渲染区域，让星座优先落在开阔暗夜空，不压星云亮核 */
+  function getNebulaZones() {
+    var zones = [];
+    var cores = document.querySelectorAll(".cluster-core");
+    for (var i = 0; i < cores.length; i++) {
+      var core = cores[i];
+      var vid = core.querySelector(".neb-vid");
+      var rect = (vid || core).getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 20) rect = core.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 20) continue;
+      zones.push({
+        cx: rect.left + rect.width * 0.5,
+        cy: rect.top + rect.height * 0.5,
+        rad: Math.max(rect.width, rect.height) * 0.5
       });
     }
-
-    function drawFourStar(x, y, rad, rot, fill) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.beginPath();
-      for (var k = 0; k < 8; k++) {
-        var r = (k % 2 === 0) ? rad : rad * 0.24;
-        var ang = (Math.PI * k) / 4;
-        if (k === 0) ctx.moveTo(Math.cos(ang) * r, Math.sin(ang) * r);
-        else ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
-      }
-      ctx.closePath();
-      ctx.fillStyle = fill;
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function frame(now) {
-      var elapsed = Math.max(0, now - t0);
-      var p = Math.max(0, Math.min(1, elapsed / dur));
-      var fade = p < 0.72 ? 1 : (1 - (p - 0.72) / 0.28);
-      ctx.clearRect(0, 0, W, H);
-
-      if (fxType === "whale") {
-        /* DeepSeek：发光深海蓝鲸弧线 + 上升水泡 */
-        var arcP = Math.min(1, p * 1.25);
-        var x1 = W * 0.14 + W * 0.72 * arcP;
-        var y1 = H * 0.78 - Math.sin(arcP * Math.PI) * H * 0.46;
-        ctx.save();
-        ctx.strokeStyle = "rgba(92, 184, 255, " + (0.86 * fade).toFixed(3) + ")";
-        ctx.lineWidth = 6 * (1 - p * 0.45);
-        ctx.lineCap = "round";
-        ctx.shadowColor = "rgba(92, 184, 255, 0.9)";
-        ctx.shadowBlur = 22;
-        ctx.beginPath();
-        for (var t = Math.max(0, arcP - 0.36); t <= arcP; t += 0.02) {
-          var sx = W * 0.14 + W * 0.72 * t;
-          var sy = H * 0.78 - Math.sin(t * Math.PI) * H * 0.46;
-          if (t <= Math.max(0, arcP - 0.36) + 0.001) ctx.moveTo(sx, sy);
-          else ctx.lineTo(sx, sy);
-        }
-        ctx.stroke();
-        /* 鲸尾双瓣剪影 */
-        ctx.translate(x1, y1);
-        ctx.rotate(-0.45 + arcP * 0.9);
-        ctx.fillStyle = "rgba(182, 232, 255, " + (0.9 * fade).toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(-24, -22, -38, -8);
-        ctx.quadraticCurveTo(-18, -2, -10, 8);
-        ctx.quadraticCurveTo(-26, 20, -14, 34);
-        ctx.quadraticCurveTo(2, 18, 0, 0);
-        ctx.fill();
-        ctx.restore();
-        for (var wi = 0; wi < 22; wi++) {
-          var sd = seeds[wi];
-          var bx = W * 0.18 + (sd.x / W) * W * 0.64;
-          var by = H * 0.88 - p * H * 0.55 * sd.sp;
-          ctx.strokeStyle = "rgba(162, 224, 255, " + (0.68 * fade).toFixed(3) + ")";
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.arc(bx, by, sd.s * 1.4, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      } else if (fxType === "twinstar") {
-        /* Gemini：双子星 ✦ 螺旋交汇 + 星芒爆发 */
-        var orb = Math.max(0, 1 - p * 1.55);
-        var dist = Math.min(W, H) * 0.28 * orb;
-        var ang = p * Math.PI * 3.2;
-        var s1x = cx + Math.cos(ang) * dist;
-        var s1y = cy + Math.sin(ang) * dist * 0.65;
-        var s2x = cx - Math.cos(ang) * dist;
-        var s2y = cy - Math.sin(ang) * dist * 0.65;
-        ctx.save();
-        ctx.shadowColor = "rgba(192, 152, 255, 0.95)";
-        ctx.shadowBlur = 24;
-        drawFourStar(s1x, s1y, 24 + (1 - orb) * 28, ang, "rgba(196, 156, 255, " + (0.95 * fade).toFixed(3) + ")");
-        drawFourStar(s2x, s2y, 20 + (1 - orb) * 24, -ang, "rgba(255, 214, 128, " + (0.95 * fade).toFixed(3) + ")");
-        if (p > 0.35) {
-          var bp = (p - 0.35) / 0.65;
-          ctx.strokeStyle = "rgba(210, 178, 255, " + (0.72 * (1 - bp)).toFixed(3) + ")";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.arc(cx, cy, bp * Math.min(W, H) * 0.38, 0, Math.PI * 2);
-          ctx.stroke();
-          for (var gi = 0; gi < 20; gi++) {
-            var gs = seeds[gi];
-            var gx = cx + Math.cos(gs.a) * gs.r * bp;
-            var gy = cy + Math.sin(gs.a) * gs.r * bp;
-            drawFourStar(gx, gy, gs.s * 1.9, gs.a, gi % 2 ? "rgba(255,220,148," + ((1 - bp) * 0.9).toFixed(3) + ")" : "rgba(196,156,255," + ((1 - bp) * 0.9).toFixed(3) + ")");
-          }
-        }
-        ctx.restore();
-      } else if (fxType === "spiral") {
-        /* GPT：珍珠紫白螺旋光环 + 几何六芒星轨 */
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.shadowColor = "rgba(207, 196, 255, 0.85)";
-        ctx.shadowBlur = 18;
-        for (var ri = 0; ri < 3; ri++) {
-          var rp = Math.max(0, Math.min(1, p * 1.25 - ri * 0.14));
-          ctx.strokeStyle = "rgba(218, 208, 255, " + (0.75 * fade * (1 - ri * 0.2)).toFixed(3) + ")";
-          ctx.lineWidth = 2.2 - ri * 0.4;
-          ctx.beginPath();
-          ctx.arc(0, 0, rp * Math.min(W, H) * (0.28 + ri * 0.08), 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        ctx.rotate(p * Math.PI * 1.4);
-        var rad = p * Math.min(W, H) * 0.26;
-        ctx.strokeStyle = "rgba(244, 240, 255, " + (0.72 * fade).toFixed(3) + ")";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        for (var hi = 0; hi <= 6; hi++) {
-          var ha = (Math.PI * 2 * hi) / 6;
-          if (hi === 0) ctx.moveTo(Math.cos(ha) * rad, Math.sin(ha) * rad);
-          else ctx.lineTo(Math.cos(ha) * rad, Math.sin(ha) * rad);
-        }
-        ctx.stroke();
-        ctx.restore();
-      } else if (fxType === "amber") {
-        /* Claude：暖琥珀日光光柱 + 飘浮雏菊花瓣星尘 */
-        var gradR = Math.max(14, Math.min(W, H) * 0.48 * p);
-        var grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, gradR);
-        grad.addColorStop(0, "rgba(255, 196, 128, " + (0.42 * fade).toFixed(3) + ")");
-        grad.addColorStop(0.55, "rgba(255, 158, 87, " + (0.16 * fade).toFixed(3) + ")");
-        grad.addColorStop(1, "rgba(255, 158, 87, 0)");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, H);
-        for (var ai = 0; ai < 26; ai++) {
-          var as = seeds[ai];
-          var px = cx + Math.cos(as.a + p * 0.9) * as.r * p;
-          var py = cy + Math.sin(as.a) * as.r * 0.65 * p - p * 46;
-          ctx.save();
-          ctx.translate(px, py);
-          ctx.rotate(as.a + p * 3.2);
-          ctx.fillStyle = ai % 3 === 0 ? "rgba(255, 244, 218, " + (0.85 * fade).toFixed(3) + ")" : "rgba(255, 174, 98, " + (0.82 * fade).toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.ellipse(0, 0, as.s * 1.9, as.s * 0.85, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-      } else if (fxType === "ink") {
-        /* GLM：青瓷墨韵水波纹 + 银铃微光 */
-        for (var ki = 0; ki < 4; ki++) {
-          var kp = Math.max(0, Math.min(1, p * 1.3 - ki * 0.18));
-          ctx.strokeStyle = "rgba(184, 216, 204, " + (0.76 * (1 - kp) * fade).toFixed(3) + ")";
-          ctx.lineWidth = 4.5 * (1 - kp * 0.6);
-          ctx.beginPath();
-          ctx.arc(cx, cy, kp * Math.min(W, H) * 0.44, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        for (var bi = 0; bi < 16; bi++) {
-          var bs = seeds[bi];
-          drawFourStar(cx + Math.cos(bs.a) * bs.r * p, cy + Math.sin(bs.a) * bs.r * p, bs.s * 1.5, p * 2, "rgba(218, 244, 234, " + (0.82 * fade).toFixed(3) + ")");
-        }
-      } else if (fxType === "prism") {
-        /* Qwen：青花折扇光束展开 + 釉蓝微星 */
-        ctx.save();
-        ctx.translate(cx, cy + 48);
-        var spread = Math.PI * 0.72 * Math.min(1, p * 1.4);
-        for (var qi = 0; qi < 9; qi++) {
-          var qa = -Math.PI / 2 - spread / 2 + (spread * qi) / 8;
-          var qlen = Math.min(W, H) * 0.42 * Math.min(1, p * 1.35);
-          ctx.strokeStyle = "rgba(121, 168, 255, " + (0.68 * fade).toFixed(3) + ")";
-          ctx.lineWidth = qi % 2 === 0 ? 2.4 : 1.3;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(Math.cos(qa) * qlen, Math.sin(qa) * qlen);
-          ctx.stroke();
-        }
-        ctx.strokeStyle = "rgba(218, 236, 255, " + (0.78 * fade).toFixed(3) + ")";
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.arc(0, 0, Math.min(W, H) * 0.36 * Math.min(1, p * 1.35), -Math.PI / 2 - spread / 2, -Math.PI / 2 + spread / 2);
-        ctx.stroke();
-        ctx.restore();
-      } else if (fxType === "glitch") {
-        /* Grok：绯红赛博故障条 + 霓虹斜斩 */
-        var bands = 10;
-        for (var li = 0; li < bands; li++) {
-          var gy = ((li + 0.5) / bands) * H + Math.sin(p * 28 + li) * 18;
-          var gw = W * (0.28 + ((li * 37) % 50) / 100);
-          var gx = (W - gw) * ((Math.sin(li * 11 + p * 18) + 1) / 2);
-          ctx.fillStyle = li % 2 ? "rgba(255, 110, 127, " + (0.28 * fade).toFixed(3) + ")" : "rgba(110, 232, 255, " + (0.18 * fade).toFixed(3) + ")";
-          ctx.fillRect(gx, gy, gw, 3 + (li % 4) * 3);
-        }
-        ctx.save();
-        ctx.strokeStyle = "rgba(255, 110, 127, " + (0.92 * fade).toFixed(3) + ")";
-        ctx.lineWidth = 4.5;
-        ctx.shadowColor = "rgba(255, 86, 112, 0.95)";
-        ctx.shadowBlur = 24;
-        var sl = Math.min(1, p * 1.8);
-        ctx.beginPath();
-        ctx.moveTo(W * 0.18, H * 0.78);
-        ctx.lineTo(W * 0.18 + W * 0.64 * sl, H * 0.78 - H * 0.52 * sl);
-        ctx.stroke();
-        ctx.restore();
-      } else if (fxType === "moon") {
-        /* Kimi：银色弯月升起 + 棱镜七彩微光束 */
-        var my = cy + (1 - Math.min(1, p * 1.4)) * 70 - 30;
-        var mr = 46;
-        ctx.save();
-        ctx.shadowColor = "rgba(182, 200, 255, 0.9)";
-        ctx.shadowBlur = 26;
-        ctx.fillStyle = "rgba(226, 234, 255, " + (0.9 * fade).toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.arc(cx, my, mr, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalCompositeOperation = "destination-out";
-        ctx.beginPath();
-        ctx.arc(cx + 18, my - 10, mr * 0.88, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        var spectrum = ["#ff6e7f", "#ffae66", "#ffe382", "#7de5a4", "#6ec6ff", "#c098ff"];
-        for (var si = 0; si < spectrum.length; si++) {
-          ctx.strokeStyle = spectrum[si];
-          ctx.globalAlpha = 0.52 * fade;
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.moveTo(cx + 24, my + 4);
-          ctx.lineTo(cx + 24 + W * 0.34 * Math.min(1, p * 1.4), my - 26 + si * 12);
-          ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
-      } else {
-        /* 全员茶话会：8 色星雨向底边汇聚爆发 */
-        for (var pi = 0; pi < seeds.length; pi++) {
-          var ps = seeds[pi];
-          var px2 = cx + Math.cos(ps.a + p * 0.8) * ps.r * p * 1.2;
-          var py2 = cy + Math.sin(ps.a) * ps.r * 0.75 * p;
-          drawFourStar(px2, py2, ps.s * 2.2, ps.a + p * 3, ps.c);
-        }
-        ctx.globalAlpha = 0.65 * fade;
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, p * Math.min(W, H) * 0.48, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-
-      if (elapsed < dur) {
-        requestAnimationFrame(frame);
-      } else {
-        ctx.clearRect(0, 0, W, H);
-        cv.hidden = true;
-      }
-    }
-    requestAnimationFrame(frame);
+    return zones;
   }
 
-  /* ── 8/8 剪影图鉴渲染（懒加载：打开设置弹窗时才触发剪影 SVG） ── */
+  function isBlockedZone(x, y, r, W, H, nebZones, nebMode) {
+    var padX = r * 0.78 + 18;
+    var padY = r + 18;
+    if (x < padX || x > W - padX || y < Math.max(padY, 76 + r * 0.72) || y > H - padY) return true;
+    /* 避开顶部搜索框 */
+    if (Math.abs(x - W * 0.5) < Math.min(285, W * 0.44) + r * 0.65 && y < 174 + r * 0.75) return true;
+    /* 避开底部中央「点击任意星团展开卫星 / 流星联络」文字区 */
+    if (Math.abs(x - W * 0.5) < 155 + r * 0.6 && y > H - 138 - r * 0.78) return true;
+    /* 避开左下角网络/访客徽标与右下角 Aero 胶囊 */
+    if (x < 210 + r * 0.65 && y > H - 122 - r * 0.72) return true;
+    if (x > W - 205 - r * 0.65 && y > H - 82 - r * 0.72) return true;
+    /* 避开四团星云（nebMode: 2 严格避开完整云雾；1 避开明亮核心；0 不限） */
+    if (nebMode > 0 && nebZones && nebZones.length) {
+      var isMob = W <= 640;
+      var nebScale = nebMode === 2 ? (isMob ? 0.80 : 0.90) : (isMob ? 0.58 : 0.68);
+      var selfPad = nebMode === 2 ? (isMob ? 0.72 : 0.86) : 0.55;
+      for (var i = 0; i < nebZones.length; i++) {
+        var nz = nebZones[i];
+        var minD = nz.rad * nebScale + r * selfPad;
+        var dx = x - nz.cx;
+        var dy = y - nz.cy;
+        if (dx * dx + dy * dy < minD * minD) return true;
+      }
+    }
+    return false;
+  }
+
+  function pickNonOverlappingSpot(existing, r, W, H, nebZones) {
+    var zones = nebZones || getNebulaZones();
+    /* 三阶段随机采样：严格避星云 -> 避星云亮核 -> 全天安全区，始终严格保证任意两人不重叠 */
+    var passes = [
+      { nebMode: 2, tries: 260, gap: r * 2.15 + 22 },
+      { nebMode: 1, tries: 220, gap: r * 2.04 + 16 },
+      { nebMode: 0, tries: 200, gap: r * 1.98 + 12 }
+    ];
+    for (var p = 0; p < passes.length; p++) {
+      var ps = passes[p];
+      for (var t = 0; t < ps.tries; t++) {
+        var rx = r + 20 + Math.random() * Math.max(20, W - 2 * (r + 20));
+        var ry = 80 + r * 0.74 + Math.random() * Math.max(20, H - (80 + r * 1.78));
+        if (isBlockedZone(rx, ry, r, W, H, zones, ps.nebMode)) continue;
+        var clash = false;
+        for (var j = 0; j < existing.length; j++) {
+          var dx = rx - existing[j].x;
+          var dy = ry - existing[j].y;
+          if (dx * dx + dy * dy < ps.gap * ps.gap) { clash = true; break; }
+        }
+        if (!clash) return { x: Math.round(rx), y: Math.round(ry) };
+      }
+    }
+    /* 极窄屏兜底：在安全区内挑离现有星座最远的空位 */
+    var bestPt = { x: Math.round(W * 0.5), y: Math.round(H * 0.55) };
+    var bestMinD = -1;
+    for (var k = 0; k < 64; k++) {
+      var fx = r + 18 + Math.random() * Math.max(10, W - 2 * (r + 18));
+      var fy = 84 + r * 0.7 + Math.random() * Math.max(10, H - (96 + r * 1.6));
+      var md = 1e9;
+      for (var m = 0; m < existing.length; m++) {
+        var d2 = Math.hypot(fx - existing[m].x, fy - existing[m].y);
+        if (d2 < md) md = d2;
+      }
+      if (md > bestMinD) { bestMinD = md; bestPt = { x: Math.round(fx), y: Math.round(fy) }; }
+    }
+    return bestPt;
+  }
+
+  function findSkySlot(id) {
+    for (var i = 0; i < aiSkySlots.length; i++) {
+      if (aiSkySlots[i].id === id) return aiSkySlots[i];
+    }
+    return null;
+  }
+
+  function ensureSkySlot(id, igniteNow, initialOffset) {
+    var existing = findSkySlot(id);
+    if (existing) {
+      if (igniteNow) {
+        existing.state = "igniting";
+        existing.t = 0;
+        existing.dur = 2.05;
+        existing.forced = true;
+      }
+      return existing;
+    }
+    var W = aiSkyDims.w || window.innerWidth || 1280;
+    var H = aiSkyDims.h || window.innerHeight || 800;
+    var r = constellationRadius(W, H);
+    var pt = pickNonOverlappingSpot(aiSkySlots, r, W, H);
+    var slot = {
+      id: id,
+      x: pt.x,
+      y: pt.y,
+      r: r,
+      rot: (Math.random() - 0.5) * 0.14, /* 轻微自然天文倾角 ±4° */
+      state: igniteNow ? "igniting" : "dormant",
+      t: 0,
+      dur: igniteNow ? 2.05 : (initialOffset != null ? initialOffset : (3.5 + Math.random() * 14)),
+      ph: Math.random() * Math.PI * 2,
+      forced: !!igniteNow
+    };
+    aiSkySlots.push(slot);
+    return slot;
+  }
+
+  function layoutAiConstellations(W, H) {
+    aiSkyDims.w = W;
+    aiSkyDims.h = H;
+    if (!aiSkySlots.length) return;
+    var r = constellationRadius(W, H);
+    var zones = getNebulaZones();
+    var placed = [];
+    for (var i = 0; i < aiSkySlots.length; i++) {
+      var s = aiSkySlots[i];
+      s.r = r;
+      /* 若原坐标仍在安全暗空且不压星云、不与已放好的重叠，则保留原位；否则重新随机分配不重叠天区 */
+      var ok = !isBlockedZone(s.x, s.y, r, W, H, zones, 2);
+      if (ok) {
+        var minGap = r * 2.0 + 16;
+        for (var j = 0; j < placed.length; j++) {
+          if (Math.hypot(s.x - placed[j].x, s.y - placed[j].y) < minGap) { ok = false; break; }
+        }
+      }
+      if (!ok) {
+        var pt = pickNonOverlappingSpot(placed, r, W, H, zones);
+        s.x = pt.x;
+        s.y = pt.y;
+      }
+      placed.push(s);
+    }
+  }
+
+  /* 异步独立步进与绘制：各角色按各自随机周期错峰点亮、呼吸、归星，绝不同步闪烁 */
+  function stepAndDrawAiConstellations(ctx, W, H, dt, light, aero, reduced) {
+    if (!aiSkySlots.length) return;
+    var litCount = 0;
+    for (var c = 0; c < aiSkySlots.length; c++) {
+      var st0 = aiSkySlots[c].state;
+      if (st0 === "igniting" || st0 === "glowing") litCount++;
+    }
+    var maxLit = aiSkySlots.length >= 6 ? 3 : 2;
+
+    for (var i = 0; i < aiSkySlots.length; i++) {
+      var s = aiSkySlots[i];
+      var cfg = AI_CONSTELLATIONS[s.id];
+      if (!cfg) continue;
+      s.ph += dt * 1.7;
+
+      if (!reduced) {
+        s.t += dt;
+        if (s.state === "dormant") {
+          if (s.t >= s.dur) {
+            if (litCount < maxLit) {
+              s.state = "igniting";
+              s.t = 0;
+              s.dur = 2.0 + Math.random() * 0.8;
+              s.forced = false;
+              litCount++;
+            } else {
+              /* 已有星座在夜空发光时错峰延后，避免扎堆同步点亮 */
+              s.t = 0;
+              s.dur = 2.4 + Math.random() * 4.8;
+            }
+          }
+        } else if (s.state === "igniting") {
+          if (s.t >= s.dur) {
+            s.state = "glowing";
+            s.t = 0;
+            s.dur = 6.2 + Math.random() * 5.2;
+          }
+        } else if (s.state === "glowing") {
+          if (s.t >= s.dur) {
+            s.state = "fading";
+            s.t = 0;
+            s.dur = 2.4 + Math.random() * 0.9;
+          }
+        } else if (s.state === "fading") {
+          if (s.t >= s.dur) {
+            s.state = "dormant";
+            s.t = 0;
+            /* 休眠随机 8~22 秒后再择机点亮；人越多拉长单人间隔让夜空保持克制 */
+            s.dur = (aiSkySlots.length <= 2 ? 7.0 : 10.5) + Math.random() * (aiSkySlots.length <= 2 ? 9.0 : 15.0);
+            s.forced = false;
+          }
+        }
+      }
+
+      /* 计算鼠标微视差与靠近增亮 */
+      var cx = s.x - aiSkyPtr.nx * 4.5;
+      var cy = s.y - aiSkyPtr.ny * 3.5;
+      var distPtr = Math.hypot(aiSkyPtr.x - cx, aiSkyPtr.y - cy);
+      var nearBoost = distPtr < s.r * 1.45 ? (1 - distPtr / (s.r * 1.45)) : 0;
+
+      var stars = cfg.stars;
+      var N = stars.length;
+      var cosR = Math.cos(s.rot);
+      var sinR = Math.sin(s.rot);
+
+      /* 若处于休眠期，只留 3 颗极淡主星像普通背景星轻轻呼吸（鼠标靠近略显轮廓） */
+      if (s.state === "dormant" && !reduced) {
+        var dormAlpha = 0.14 + nearBoost * 0.24;
+        for (var di = 0; di < N; di++) {
+          if (stars[di][2] < 3) continue;
+          var dpx = cx + (stars[di][0] * cosR - stars[di][1] * sinR) * s.r;
+          var dpy = cy + (stars[di][0] * sinR + stars[di][1] * cosR) * s.r;
+          var tw = 0.65 + 0.35 * Math.sin(s.ph + di * 1.3);
+          ctx.fillStyle = light
+            ? "rgba(115, 92, 62, " + (dormAlpha * tw * 0.6).toFixed(3) + ")"
+            : (aero ? "rgba(255, 255, 255, " + (dormAlpha * tw).toFixed(3) + ")" : "rgba(" + cfg.rgb + ", " + (dormAlpha * tw).toFixed(3) + ")");
+          ctx.beginPath();
+          ctx.arc(dpx, dpy, 1.35, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        continue;
+      }
+
+      var p = reduced ? 1 : Math.min(1, s.t / Math.max(0.01, s.dur));
+      var lineMaster = 1;
+      var starMaster = 1;
+      if (!reduced) {
+        if (s.state === "igniting") {
+          lineMaster = 1;
+          starMaster = 1;
+        } else if (s.state === "glowing") {
+          var breathe = 0.88 + 0.12 * Math.sin(s.ph * 1.15);
+          lineMaster = breathe;
+          starMaster = breathe;
+        } else if (s.state === "fading") {
+          /* 细线先化开，星点随后轻隐归于夜空 */
+          lineMaster = Math.pow(Math.max(0, 1 - p * 1.25), 1.6);
+          starMaster = Math.pow(Math.max(0, 1 - p), 1.35);
+        }
+      }
+
+      /* 投影各星屏幕坐标 */
+      var pts = new Array(N);
+      var maxY = -1e9;
+      for (var k = 0; k < N; k++) {
+        var sx = stars[k][0], sy = stars[k][1];
+        var px = cx + (sx * cosR - sy * sinR) * s.r;
+        var py = cy + (sx * sinR + sy * cosR) * s.r;
+        pts[k] = { x: px, y: py, mag: stars[k][2] };
+        if (py > maxY) maxY = py;
+      }
+
+      var lineRgb = light ? "115, 92, 62" : (aero ? "255, 255, 255" : cfg.rgb);
+      var baseLineA = (light ? 0.24 : (aero ? 0.36 : 0.30)) + nearBoost * 0.16;
+
+      /* 1. 极细星轨连线（点亮期逐段牵连） */
+      ctx.lineWidth = light ? 0.85 : 0.78;
+      ctx.lineCap = "round";
+      var edgeTotal = N;
+      for (var e = 0; e < edgeTotal; e++) {
+        var ep = 1;
+        if (!reduced && s.state === "igniting") {
+          var edgeHead = p * (edgeTotal + 1.2) - 0.6;
+          ep = Math.max(0, Math.min(1, edgeHead - e));
+          if (ep <= 0) continue;
+        }
+        var a0 = pts[e];
+        var a1 = pts[(e + 1) % N];
+        var ea = baseLineA * lineMaster * (ep < 1 ? (0.45 + 0.55 * ep) : 1);
+        if (ea <= 0.008) continue;
+        ctx.strokeStyle = "rgba(" + lineRgb + ", " + ea.toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.moveTo(a0.x, a0.y);
+        ctx.lineTo(a0.x + (a1.x - a0.x) * ep, a0.y + (a1.y - a0.y) * ep);
+        ctx.stroke();
+      }
+
+      /* 2. 极简星点（点亮期逐星依次绽放，一等星带细微十字星芒） */
+      for (var j = 0; j < N; j++) {
+        var sp = 1;
+        var bloom = 0;
+        if (!reduced && s.state === "igniting") {
+          var starHead = p * (N + 1.5);
+          sp = Math.max(0, Math.min(1, (starHead - j) * 0.95));
+          if (sp <= 0) continue;
+          if (sp < 0.95) bloom = Math.sin(sp * Math.PI);
+        }
+        var pt = pts[j];
+        var twk = 0.78 + 0.22 * Math.sin(s.ph * 1.4 + j * 1.73);
+        var sa = starMaster * sp * twk;
+        if (sa <= 0.01) continue;
+
+        /* 外层柔光晕 */
+        var glowR = (pt.mag === 3 ? 11.5 : (pt.mag === 2 ? 7.0 : 4.2)) + bloom * 5.0 + nearBoost * 3.0;
+        var gg = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, glowR);
+        var ga = (pt.mag === 3 ? 0.52 : (pt.mag === 2 ? 0.34 : 0.20)) * sa + bloom * 0.26;
+        gg.addColorStop(0, "rgba(" + lineRgb + ", " + Math.min(0.95, ga).toFixed(3) + ")");
+        gg.addColorStop(1, "rgba(" + lineRgb + ", 0)");
+        ctx.fillStyle = gg;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        /* 中心高光星核 */
+        var coreR = (pt.mag === 3 ? 1.85 : (pt.mag === 2 ? 1.3 : 0.9)) + bloom * 0.65;
+        ctx.fillStyle = light
+          ? "rgba(92, 70, 42, " + Math.min(0.92, sa * 0.85).toFixed(3) + ")"
+          : "rgba(255, 255, 255, " + Math.min(1, (pt.mag === 1 ? 0.72 : 0.96) * sa).toFixed(3) + ")";
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, coreR, 0, Math.PI * 2);
+        ctx.fill();
+
+        /* 一等特征星（耳尖/龙角/尾尖等）加极细十字星芒 */
+        if (pt.mag === 3 && sa > 0.25) {
+          var arm = (6.8 + bloom * 4.5 + nearBoost * 2.5) * sa;
+          ctx.strokeStyle = "rgba(" + lineRgb + ", " + (0.62 * sa).toFixed(3) + ")";
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.moveTo(pt.x - arm, pt.y);
+          ctx.lineTo(pt.x + arm, pt.y);
+          ctx.moveTo(pt.x, pt.y - arm);
+          ctx.lineTo(pt.x, pt.y + arm);
+          ctx.stroke();
+        }
+      }
+
+      /* 3. 极克制的星图铭文（成型后淡淡浮现于星轨下方） */
+      var lblA = 0;
+      if (reduced) lblA = 0.42;
+      else if (s.state === "igniting") lblA = Math.max(0, (p - 0.62) / 0.38) * 0.42;
+      else if (s.state === "glowing") lblA = (0.40 + nearBoost * 0.32) * lineMaster;
+      else if (s.state === "fading") lblA = 0.40 * lineMaster;
+      if (lblA > 0.02) {
+        ctx.save();
+        ctx.font = "500 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = "rgba(" + lineRgb + ", " + Math.min(0.85, lblA).toFixed(3) + ")";
+        ctx.fillText(cfg.name.toUpperCase(), cx, maxY + 10);
+        ctx.restore();
+      }
+    }
+  }
+
+  /* ── 设置弹窗内 8/8 纯矢量星图图鉴（零图片请求） ── */
+  function buildConstellationSvg(id) {
+    var cfg = AI_CONSTELLATIONS[id];
+    var stars = cfg.stars;
+    var ptsStr = stars.map(function (pt) { return pt[0] + "," + pt[1]; }).join(" ");
+    var dots = stars.map(function (pt) {
+      var rad = pt[2] === 3 ? 0.09 : (pt[2] === 2 ? 0.062 : 0.044);
+      return '<circle class="cs-dot' + (pt[2] === 3 ? ' is-mag3' : '') + '" cx="' + pt[0] + '" cy="' + pt[1] + '" r="' + rad + '"/>';
+    }).join("");
+    return '<svg class="ai-const-svg" viewBox="-1.18 -1.18 2.36 2.36" aria-hidden="true">' +
+      '<polygon class="cs-line" points="' + ptsStr + '"/>' +
+      dots +
+    '</svg>';
+  }
+
   function renderAiDex() {
     var grid = $("#aiDexGrid");
     var cnt = $("#aiDexCount");
     var actions = $("#aiDexActions");
-    var partyBtn = $("#aiPartyBtn");
-    var dismissBtn = $("#aiDismissModalBtn");
+    var allBtn = $("#aiAllSkyBtn");
+    var clearBtn = $("#aiClearSkyBtn");
     if (!grid) return;
 
     var dex = loadAiDex();
+    var sky = loadAiSky();
     var isEn = document.documentElement.lang === "en";
     if (cnt) {
       cnt.textContent = dex.length + " / 8";
@@ -1358,12 +1244,12 @@
     if (!aiDexRendered) {
       aiDexRendered = true;
       grid.innerHTML = AI_ORDER.map(function (id) {
-        var g = AI_GIRLS[id];
+        var g = AI_CONSTELLATIONS[id];
         return (
           '<button type="button" class="ai-dex-slot" role="listitem" data-ai-id="' + id + '"' +
-          ' style="--ai-c:' + g.color + ';--ai-rgb:' + g.rgb + ';--sil-url:url(\'/img/aigirls/sil-' + id + '.svg\')"' +
-          ' disabled>' +
-            '<span class="ai-dex-sil" aria-hidden="true"></span>' +
+          ' style="--ai-c:' + g.color + ';--ai-rgb:' + g.rgb + '" disabled>' +
+            '<span class="ai-dex-dot" aria-hidden="true"></span>' +
+            buildConstellationSvg(id) +
             '<span class="ai-dex-name">???</span>' +
           "</button>"
         );
@@ -1372,7 +1258,7 @@
         var btn = ev.target && ev.target.closest ? ev.target.closest(".ai-dex-slot.is-unlocked") : null;
         if (!btn) return;
         var tid = btn.getAttribute("data-ai-id");
-        if (tid && AI_GIRLS[tid]) summonAiGirl(tid);
+        if (tid && AI_CONSTELLATIONS[tid]) summonConstellation(tid);
       });
     }
 
@@ -1380,620 +1266,88 @@
     for (var i = 0; i < slots.length; i++) {
       var slot = slots[i];
       var sid = slot.getAttribute("data-ai-id");
-      var g = AI_GIRLS[sid];
+      var g = AI_CONSTELLATIONS[sid];
       var unlocked = dex.indexOf(sid) >= 0;
+      var inSky = sky.indexOf(sid) >= 0;
       slot.classList.toggle("is-unlocked", unlocked);
+      slot.classList.toggle("is-in-sky", inSky);
       slot.disabled = !unlocked;
       var nm = slot.querySelector(".ai-dex-name");
       if (nm) nm.textContent = unlocked ? g.name : "???";
       slot.title = unlocked
-        ? (isEn ? ("Summon " + g.name) : ("召唤 " + g.name + " · " + g.role.zh.split(" · ")[0]))
+        ? (isEn ? ("Illuminate " + g.name + " in the sky") : ("在夜空点亮 " + g.name + " · " + g.zh))
         : (isEn ? "Undiscovered — enter her name above" : "未收集 — 在上方输入她的名字解锁");
     }
 
-    var allDone = dex.length >= AI_ORDER.length;
-    var hasPet = !!aiPetMode;
-    if (partyBtn) partyBtn.hidden = !allDone;
-    if (dismissBtn) dismissBtn.hidden = !hasPet;
-    if (actions) actions.hidden = !(allDone || hasPet);
+    var hasMore = dex.length >= 2 && sky.length < dex.length;
+    var hasSky = sky.length > 0;
+    if (allBtn) allBtn.hidden = !hasMore;
+    if (clearBtn) clearBtn.hidden = !hasSky;
+    if (actions) actions.hidden = !(hasMore || hasSky);
   }
 
-  /* ── Salt 立绘展示浮层 ── */
-  function clearPortraitTimer() {
-    if (aiPortraitState.autoTimer) {
-      clearTimeout(aiPortraitState.autoTimer);
-      aiPortraitState.autoTimer = null;
-    }
-  }
-
-  function updatePortraitCopy() {
-    var id = aiPortraitState.id;
-    if (!id || !AI_GIRLS[id]) return;
-    var g = AI_GIRLS[id];
-    var isEn = document.documentElement.lang === "en";
-    var lines = isEn ? g.lines.en : g.lines.zh;
-    var idx = aiPortraitState.lineIdx % lines.length;
-    var tag = $("#aiPortraitTag");
-    var nm = $("#aiPortraitName");
-    var rl = $("#aiPortraitRole");
-    var qt = $("#aiPortraitQuote");
-    if (tag) tag.textContent = g.tag;
-    if (nm) nm.textContent = g.name;
-    if (rl) rl.textContent = isEn ? g.role.en : g.role.zh;
-    if (qt) qt.textContent = lines[idx];
-  }
-
-  function closeAiPortrait(spawnPet) {
-    var layer = $("#aiPortraitLayer");
-    var card = $("#aiPortraitCard");
-    var targetId = aiPortraitState.id;
-    clearPortraitTimer();
-    if (card) card.classList.remove("is-auto");
-    if (layer) {
-      layer.classList.remove("is-open");
-      setTimeout(function () {
-        if (!layer.classList.contains("is-open")) layer.hidden = true;
-      }, 280);
-    }
-    if (spawnPet && targetId && AI_GIRLS[targetId]) {
-      spawnAiPet(targetId, true);
-    }
-  }
-
-  function openAiPortrait(id, opts) {
-    var g = AI_GIRLS[id];
-    var layer = $("#aiPortraitLayer");
-    var card = $("#aiPortraitCard");
-    var fig = $("#aiPortraitFigure");
-    var newBadge = $("#aiPortraitNew");
-    if (!g || !layer || !card || !fig) return;
-
-    opts = opts || {};
-    clearPortraitTimer();
-    aiPortraitState.id = id;
-    aiPortraitState.lineIdx = opts.lineIdx || 0;
-    aiPortraitState.mode = opts.autoMinimize ? "summon" : "inspect";
-
-    layer.style.setProperty("--ai-c", g.color);
-    layer.style.setProperty("--ai-rgb", g.rgb);
-
-    /* 动态挂载立绘 <img>，避免默认态 DOM 中留有空 src="" */
-    var img = fig.querySelector(".ai-portrait-img");
-    if (!img) {
-      img = document.createElement("img");
-      img.className = "ai-portrait-img";
-      img.decoding = "async";
-      fig.appendChild(img);
-    }
-    img.alt = g.name + " · " + g.role.zh;
-    img.src = "img/aigirls/portrait-" + id + ".webp";
-
-    if (newBadge) newBadge.hidden = !opts.isNew;
-    updatePortraitCopy();
-
-    card.classList.remove("is-auto");
-    layer.classList.remove("is-open");
-    layer.hidden = false;
-    void layer.offsetWidth;
-    layer.classList.add("is-open");
-    if (opts.autoMinimize) {
-      card.classList.add("is-auto");
-      schedulePortraitAutoMinimize();
-    }
-  }
-
-  function schedulePortraitAutoMinimize() {
-    clearPortraitTimer();
-    aiPortraitState.autoTimer = setTimeout(function () {
-      var card = $("#aiPortraitCard");
-      if (card && card.matches && card.matches(":hover")) {
-        schedulePortraitAutoMinimize();
-        return;
-      }
-      closeAiPortrait(true);
-    }, 6200);
-  }
-
-  /* ── 底部边缘像素伴游（单人巡游 / 8 人全员茶话会） ── */
-  function clearPartyTimers() {
-    if (aiPartyTimer) { clearInterval(aiPartyTimer); aiPartyTimer = null; }
-    for (var i = 0; i < aiPartySubTimers.length; i++) clearTimeout(aiPartySubTimers[i]);
-    aiPartySubTimers = [];
-  }
-
-  function petBounds() {
-    var W = window.innerWidth || 1280;
-    var isMob = W <= 640;
-    var petW = isMob ? 54 : 68;
-    var minX = isMob ? 12 : Math.min(210, Math.round(W * 0.16));
-    var maxX = isMob ? Math.max(minX + 40, W - petW - 12) : Math.max(minX + 120, W - petW - Math.min(220, Math.round(W * 0.17)));
-    return { minX: minX, maxX: maxX, petW: petW };
-  }
-
-  function playPetAnim(pet) {
-    if (!pet || !pet.sprite) return;
-    if (pet.animTimers) {
-      for (var i = 0; i < pet.animTimers.length; i++) clearTimeout(pet.animTimers[i]);
-    }
-    pet.animTimers = [];
-    var seq = [
-      { t: 0,   f: 1 },
-      { t: 160, f: 2 },
-      { t: 540, f: 3 },
-      { t: 740, f: 0 }
-    ];
-    for (var s = 0; s < seq.length; s++) {
-      (function (st) {
-        pet.animTimers.push(setTimeout(function () {
-          if (pet.sprite) pet.sprite.style.setProperty("--frame", String(st.f));
-        }, st.t));
-      })(seq[s]);
-    }
-  }
-
-  function petHop(pet, sound) {
-    if (!pet || !pet.el) return;
-    pet.el.classList.remove("is-hop");
-    void pet.el.offsetWidth;
-    pet.el.classList.add("is-hop");
-    playPetAnim(pet);
-    if (sound) playAiHopBlip(pet.id);
-    if (pet.hopTimer) clearTimeout(pet.hopTimer);
-    pet.hopTimer = setTimeout(function () {
-      if (pet.el) pet.el.classList.remove("is-hop");
-    }, 560);
-  }
-
-  var aiSpeakSeq = 10;
-
-  function petSpeak(pet, text, ms) {
-    if (!pet || !pet.bubble) return;
-    if (pet.sayTimer) clearTimeout(pet.sayTimer);
-    pet.bubble.textContent = text;
-    pet.bubble.classList.add("is-show");
-    pet.el.classList.add("is-speaking");
-    pet.el.style.zIndex = String(++aiSpeakSeq);
-    pet.sayTimer = setTimeout(function () {
-      if (pet.bubble) pet.bubble.classList.remove("is-show");
-      if (pet.el) {
-        pet.el.classList.remove("is-speaking");
-        pet.el.style.zIndex = "";
-      }
-    }, ms || 4200);
-  }
-
-  function petSayNextLine(pet) {
-    var g = AI_GIRLS[pet.id];
-    if (!g) return;
-    var isEn = document.documentElement.lang === "en";
-    var lines = isEn ? g.lines.en : g.lines.zh;
-    var text = lines[pet.lineIdx % lines.length];
-    pet.lineIdx = (pet.lineIdx + 1) % lines.length;
-    pet.pauseUntil = Math.max(pet.pauseUntil, performance.now() + 1400);
-    petHop(pet, true);
-    petSpeak(pet, text, 4600);
-  }
-
-  function updatePetBar() {
-    var lane = $("#aiPetLane");
-    var bar = $("#aiPetBar");
-    var title = $("#aiPetBarTitle");
-    var actBtn = $("#aiPetBarAction");
-    if (!lane || !bar) return;
-    var isEn = document.documentElement.lang === "en";
-    if (!aiPetMode) {
-      lane.hidden = true;
-      document.body.classList.remove("has-ai-pets");
-      return;
-    }
-    lane.hidden = false;
-    document.body.classList.add("has-ai-pets");
-    if (aiPetMode === "party") {
-      bar.style.setProperty("--ai-c", "#d8bfff");
-      bar.style.setProperty("--ai-rgb", "192, 152, 255");
-      if (title) title.textContent = isEn ? "Tea Party · 8/8" : "全员茶话会 · 8人";
-      if (actBtn) actBtn.textContent = isEn ? "Next Banter" : "换话题";
-    } else if (AI_GIRLS[aiPetMode]) {
-      var g = AI_GIRLS[aiPetMode];
-      bar.style.setProperty("--ai-c", g.color);
-      bar.style.setProperty("--ai-rgb", g.rgb);
-      if (title) title.textContent = g.name;
-      if (actBtn) actBtn.textContent = isEn ? "Portrait" : "看立绘";
-    }
-  }
-
-  function createPetNode(id, startX, dir) {
-    var g = AI_GIRLS[id];
-    var hasWalk = !!(g && g.walkFrames);
-    var el = document.createElement("div");
-    el.className = "ai-pet" + (hasWalk ? " has-walk" : "");
-    el.setAttribute("role", "button");
-    el.setAttribute("tabindex", "0");
-    el.setAttribute("aria-label", g.name + " · " + g.role.zh);
-    el.style.setProperty("--ai-c", g.color);
-    el.style.setProperty("--ai-rgb", g.rgb);
-    var walkHtml = hasWalk
-      ? '<div class="ai-pet-walk" style="--wcols:' + g.walkFrames + ';--wframe:0;background-image:url(\'img/aigirls/walk-' + id + '.webp\')"></div>'
-      : "";
-    el.innerHTML =
-      '<div class="ai-pet-bubble" role="status" aria-live="polite"></div>' +
-      '<div class="ai-pet-body">' +
-        '<span class="ai-pet-shadow" aria-hidden="true"></span>' +
-        '<div class="ai-pet-sprite" style="background-image:url(\'img/aigirls/anim-' + id + '.webp\')"></div>' +
-        walkHtml +
-      "</div>" +
-      '<span class="ai-pet-tag">' + g.name + "</span>";
-
-    var isMob = (window.innerWidth || 1280) <= 640;
-    var pet = {
-      id: id,
-      el: el,
-      sprite: el.querySelector(".ai-pet-sprite"),
-      walkEl: el.querySelector(".ai-pet-walk"),
-      walkFrames: hasWalk ? g.walkFrames : 0,
-      walkFps: (g && g.walkFps) || 10.5,
-      walkPhase: 0,
-      walkFrame: 0,
-      bubble: el.querySelector(".ai-pet-bubble"),
-      x: startX,
-      dir: dir || 1,
-      speed: hasWalk ? (isMob ? 48 : 64) : (24 + Math.random() * 14),
-      pauseUntil: performance.now() + (hasWalk ? 550 : (900 + Math.random() * 1600)),
-      nextIdleBlink: performance.now() + 2600 + Math.random() * 3800,
-      lineIdx: 0,
-      clickTimer: null,
-      sayTimer: null,
-      hopTimer: null,
-      animTimers: []
-    };
-
-    el.style.transform = "translate3d(" + Math.round(pet.x) + "px, 0, 0)";
-    if (pet.dir < 0) el.classList.add("is-flip");
-    if (hasWalk && pet.dir > 0) el.classList.add("is-walk-right");
-
-    el.addEventListener("click", function (ev) {
-      ev.stopPropagation();
-      if (pet.clickTimer) {
-        clearTimeout(pet.clickTimer);
-        pet.clickTimer = null;
-        openAiPortrait(pet.id, { autoMinimize: false, isNew: false });
-        return;
-      }
-      pet.clickTimer = setTimeout(function () {
-        pet.clickTimer = null;
-        petSayNextLine(pet);
-      }, 220);
-    });
-    el.addEventListener("keydown", function (ev) {
-      if (ev.key === "Enter" || ev.key === " ") {
-        ev.preventDefault();
-        petSayNextLine(pet);
-      }
-    });
-
-    return pet;
-  }
-
-  function stepPets(ts) {
-    if (!aiPets.length) { aiPetRaf = null; return; }
-    var dt = aiPetLastTs ? Math.min(0.05, (ts - aiPetLastTs) / 1000) : 0.016;
-    aiPetLastTs = ts;
-    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var b = petBounds();
-
-    for (var i = 0; i < aiPets.length; i++) {
-      var pet = aiPets[i];
-      var busy = pet.el.classList.contains("is-hop") || pet.el.matches(":hover");
-      if (!reduced && !busy) {
-        if (ts >= pet.pauseUntil) {
-          pet.x += pet.dir * pet.speed * dt;
-          pet.el.classList.add("is-walk");
-          if (pet.walkFrames && pet.walkEl) {
-            pet.el.classList.add("is-walking-sprite");
-            pet.el.classList.toggle("is-walk-right", pet.dir > 0);
-            pet.walkPhase = (pet.walkPhase + dt * pet.walkFps) % pet.walkFrames;
-            var wf = Math.floor(pet.walkPhase);
-            if (wf !== pet.walkFrame) {
-              pet.walkFrame = wf;
-              pet.walkEl.style.setProperty("--wframe", String(wf));
-            }
-          }
-          if (pet.x <= b.minX) {
-            pet.x = b.minX;
-            pet.dir = 1;
-            pet.el.classList.remove("is-flip");
-            pet.el.classList.add("is-walk-right");
-            pet.pauseUntil = ts + 1400 + Math.random() * 2200;
-            pet.el.classList.remove("is-walk", "is-walking-sprite");
-          } else if (pet.x >= b.maxX) {
-            pet.x = b.maxX;
-            pet.dir = -1;
-            pet.el.classList.add("is-flip");
-            pet.el.classList.remove("is-walk-right");
-            pet.pauseUntil = ts + 1400 + Math.random() * 2200;
-            pet.el.classList.remove("is-walk", "is-walking-sprite");
-          } else if (Math.random() < (pet.walkFrames ? 0.0025 : 0.0045)) {
-            pet.pauseUntil = ts + 1800 + Math.random() * 2800;
-            pet.el.classList.remove("is-walk", "is-walking-sprite");
-            if (Math.random() < 0.45) {
-              pet.dir = -pet.dir;
-              pet.el.classList.toggle("is-flip", pet.dir < 0);
-              pet.el.classList.toggle("is-walk-right", pet.dir > 0);
-            }
-          }
-          pet.el.style.transform = "translate3d(" + Math.round(pet.x) + "px, 0, 0)";
-        } else {
-          pet.el.classList.remove("is-walk", "is-walking-sprite");
-        }
-        if (ts >= pet.nextIdleBlink && !pet.el.classList.contains("is-walking-sprite")) {
-          pet.nextIdleBlink = ts + 4500 + Math.random() * 5200;
-          playPetAnim(pet);
-        }
-      } else {
-        pet.el.classList.remove("is-walk", "is-walking-sprite");
-      }
-    }
-    aiPetRaf = requestAnimationFrame(stepPets);
-  }
-
-  function clearAllPets(clearStorage) {
-    clearPartyTimers();
-    if (aiPetRaf) { cancelAnimationFrame(aiPetRaf); aiPetRaf = null; }
-    for (var i = 0; i < aiPets.length; i++) {
-      var p = aiPets[i];
-      if (p.sayTimer) clearTimeout(p.sayTimer);
-      if (p.hopTimer) clearTimeout(p.hopTimer);
-      if (p.clickTimer) clearTimeout(p.clickTimer);
-      if (p.animTimers) {
-        for (var j = 0; j < p.animTimers.length; j++) clearTimeout(p.animTimers[j]);
-      }
-      if (p.el && p.el.parentNode) p.el.parentNode.removeChild(p.el);
-    }
-    aiPets = [];
-    aiPetMode = null;
-    if (clearStorage) {
-      try { localStorage.removeItem("uvAiPet"); } catch (e) {}
-    }
-    updatePetBar();
-    if (aiDexRendered) renderAiDex();
-  }
-
-  function spawnAiPet(id, greet) {
-    var lane = $("#aiPetLane");
-    if (!lane || !AI_GIRLS[id]) return;
-    clearAllPets(false);
-    aiPetMode = id;
-    try { localStorage.setItem("uvAiPet", id); } catch (e) {}
-    var b = petBounds();
-    var startX = Math.round((b.minX + b.maxX) * 0.56);
-    var pet = createPetNode(id, startX, -1);
-    lane.appendChild(pet.el);
-    aiPets.push(pet);
-    updatePetBar();
-    aiPetLastTs = 0;
-    aiPetRaf = requestAnimationFrame(stepPets);
-    if (greet) {
-      var g = AI_GIRLS[id];
-      var isEn = document.documentElement.lang === "en";
-      setTimeout(function () {
-        if (!aiPets.length || aiPets[0].id !== id) return;
-        petHop(pet, false);
-        petSpeak(pet, isEn ? g.lines.en[0] : g.lines.zh[0], 4200);
-      }, 220);
-    }
-    if (aiDexRendered) renderAiDex();
-  }
-
-  function runPartyBanterOnce() {
-    if (aiPetMode !== "party" || !aiPets.length) return;
-    for (var i = 0; i < aiPartySubTimers.length; i++) clearTimeout(aiPartySubTimers[i]);
-    aiPartySubTimers = [];
-    var script = AI_PARTY_SCRIPTS[aiPartyScriptIdx % AI_PARTY_SCRIPTS.length];
-    aiPartyScriptIdx = (aiPartyScriptIdx + 1) % AI_PARTY_SCRIPTS.length;
-    var isEn = document.documentElement.lang === "en";
-
-    for (var s = 0; s < script.length; s++) {
-      (function (step, delay) {
-        aiPartySubTimers.push(setTimeout(function () {
-          if (aiPetMode !== "party") return;
-          for (var j = 0; j < aiPets.length; j++) {
-            if (aiPets[j].id !== step.id) {
-              if (aiPets[j].bubble) aiPets[j].bubble.classList.remove("is-show");
-              if (aiPets[j].el) aiPets[j].el.classList.remove("is-speaking");
-            }
-          }
-          for (var k = 0; k < aiPets.length; k++) {
-            if (aiPets[k].id === step.id) {
-              petHop(aiPets[k], false);
-              petSpeak(aiPets[k], isEn ? step.en : step.zh, 2500);
-              break;
-            }
-          }
-        }, delay));
-      })(script[s], s * 2200);
-    }
-  }
-
-  function launchAiParty(withFx) {
-    var lane = $("#aiPetLane");
-    if (!lane) return;
-    if (withFx) {
-      closeSettingsModal();
-      closeAiPortrait(false);
-    }
-    clearAllPets(false);
-    aiPetMode = "party";
-    try { localStorage.setItem("uvAiPet", "party"); } catch (e) {}
-
-    if (withFx) {
-      runAiSummonFx("party");
-      playAiChime("gemini");
-    }
-
-    var b = petBounds();
-    var span = Math.max(80, b.maxX - b.minX);
-    for (var i = 0; i < AI_ORDER.length; i++) {
-      var px = Math.round(b.minX + (span * i) / (AI_ORDER.length - 1));
-      var pet = createPetNode(AI_ORDER[i], px, i % 2 === 0 ? 1 : -1);
-      if (pet.walkFrames) {
-        pet.speed = 46;
-        pet.walkFps = 8.5;
-      } else {
-        pet.speed = 15 + (i % 3) * 6;
-      }
-      lane.appendChild(pet.el);
-      aiPets.push(pet);
-    }
-    updatePetBar();
-    aiPetLastTs = 0;
-    aiPetRaf = requestAnimationFrame(stepPets);
-
-    aiPartySubTimers.push(setTimeout(runPartyBanterOnce, withFx ? 560 : 400));
-    aiPartyTimer = setInterval(runPartyBanterOnce, 9400);
-    if (aiDexRendered) renderAiDex();
-    return "ai_party";
-  }
-
-  function summonAiGirl(id) {
-    if (!AI_GIRLS[id]) return "miss";
+  function summonConstellation(id) {
+    if (!AI_CONSTELLATIONS[id]) return "miss";
+    var dex = loadAiDex();
+    if (dex.indexOf(id) < 0) { dex.push(id); saveAiList("uvAiDex", dex); }
+    var sky = loadAiSky();
+    if (sky.indexOf(id) < 0) { sky.push(id); saveAiList("uvAiSky", sky); }
     closeSettingsModal();
-    var isNew = markAiCollected(id);
-    runAiSummonFx(id);
-    playAiChime(id);
-    setTimeout(function () {
-      openAiPortrait(id, { autoMinimize: true, isNew: isNew, lineIdx: 0 });
-    }, 340);
+    ensureSkySlot(id, true, 0);
+    playStarChime(id);
+    if (aiSkyRedrawHook) aiSkyRedrawHook();
     if (aiDexRendered) renderAiDex();
     return "ai";
   }
 
-  function dismissAiPets() {
-    if (!aiPetMode && ($("#aiPortraitLayer") && $("#aiPortraitLayer").hidden)) return "again";
-    closeAiPortrait(false);
-    clearAllPets(true);
+  function scatterSkyConstellations(unlockAll) {
+    var ids = unlockAll ? AI_ORDER.slice() : loadAiDex();
+    if (!ids.length) return "miss";
+    if (unlockAll) saveAiList("uvAiDex", ids);
+    saveAiList("uvAiSky", ids);
+    closeSettingsModal();
+    /* 随机打乱错峰点亮：立刻点亮其中 1 位，其余错开在不同随机延迟后各自点缀夜空 */
+    var shuffled = ids.slice().sort(function () { return Math.random() - 0.5; });
+    for (var i = 0; i < shuffled.length; i++) {
+      ensureSkySlot(shuffled[i], i === 0, 4.0 + i * 3.8 + Math.random() * 2.5);
+    }
+    playStarChime(shuffled[0]);
+    if (aiSkyRedrawHook) aiSkyRedrawHook();
+    if (aiDexRendered) renderAiDex();
+    return "ai_sky";
+  }
+
+  function clearAiSky() {
+    if (!aiSkySlots.length && !loadAiSky().length) return "again";
+    aiSkySlots = [];
+    try { localStorage.removeItem("uvAiSky"); } catch (e) {}
+    if (aiSkyRedrawHook) aiSkyRedrawHook();
+    if (aiDexRendered) renderAiDex();
     return "ai_bye";
   }
 
-  /* 搜索框联动：打字或聚焦时当前底部像素伴游轻跳吐槽 */
-  if (searchInput) {
-    searchInput.addEventListener("input", function () {
-      if (!aiPets.length) return;
-      var q = searchInput.value.trim().toLowerCase();
-      if (!q) return;
-      if (aiSearchTimer) clearTimeout(aiSearchTimer);
-      aiSearchTimer = setTimeout(function () {
-        if (!aiPets.length) return;
-        var pet = aiPets[0];
-        if (aiPetMode === "party") {
-          pet = aiPets[Math.floor(Math.random() * aiPets.length)];
-        }
-        var isEn = document.documentElement.lang === "en";
-        var msg = null;
-        if (q.indexOf("ph:") === 0 || q.indexOf("blog:") === 0) {
-          msg = isEn ? "Off to the Photo Blog? Bring back nice shots!" : "要去摄影博客看大片吗？帮我也拍两张！";
-        } else if (q.indexOf("gear:") === 0 || q.indexOf("gs:") === 0) {
-          msg = isEn ? "Gear Index! Careful not to fall into lens GAS~" : "器材筛选库！小心又种草新镜头哦~";
-        } else if (q.indexOf("2048:") === 0 || q.indexOf("game:") === 0) {
-          msg = isEn ? "2048 time! Try hitting a high combo~" : "去搓 2048 啦？记得冲击高连击哦！";
-        } else if (q.indexOf("osu:") === 0) {
-          msg = isEn ? "osu! Lab — warm up your fingers!" : "osu! 音游工坊，先活动一下手指吧！";
-        } else if (q.indexOf("md:") === 0 || q.indexOf("qmd:") === 0) {
-          msg = isEn ? "Opening Qmarkdownx to write something great?" : "打开 Qmarkdownx 写点新东西吗？";
-        } else if (q.length >= 2) {
-          msg = isEn
-            ? ('Searching "' + q.slice(0, 14) + '"? Hit Enter to launch!')
-            : ("在搜「" + q.slice(0, 12) + "」呀？按回车我帮你发车！");
-        }
-        if (msg) {
-          petHop(pet, false);
-          petSpeak(pet, msg, 3200);
-        }
-      }, 650);
-    });
-  }
-
-  /* 绑定立绘浮层与底部伴游栏控件 */
-  var aiPortraitClose = $("#aiPortraitClose");
-  var aiPortraitScrim = $("#aiPortraitScrim");
-  var aiRoamBtn = $("#aiRoamBtn");
-  var aiNextLineBtn = $("#aiNextLineBtn");
-  var aiPartyBtn = $("#aiPartyBtn");
-  var aiDismissModalBtn = $("#aiDismissModalBtn");
-  var aiPetBarAction = $("#aiPetBarAction");
-  var aiPetBarClose = $("#aiPetBarClose");
-
-  if (aiPortraitClose) {
-    aiPortraitClose.addEventListener("click", function () {
-      closeAiPortrait(aiPortraitState.mode === "summon");
-    });
-  }
-  if (aiPortraitScrim) {
-    aiPortraitScrim.addEventListener("click", function () {
-      closeAiPortrait(aiPortraitState.mode === "summon");
-    });
-  }
-  if (aiRoamBtn) {
-    aiRoamBtn.addEventListener("click", function () { closeAiPortrait(true); });
-  }
-  if (aiNextLineBtn) {
-    aiNextLineBtn.addEventListener("click", function () {
-      aiPortraitState.lineIdx++;
-      updatePortraitCopy();
-      playAiHopBlip(aiPortraitState.id);
-      if (aiPortraitState.mode === "summon") schedulePortraitAutoMinimize();
-    });
-  }
-  if (aiPartyBtn) {
-    aiPartyBtn.addEventListener("click", function () { launchAiParty(true); });
-  }
-  if (aiDismissModalBtn) {
-    aiDismissModalBtn.addEventListener("click", function () {
-      dismissAiPets();
+  var aiAllSkyBtn = $("#aiAllSkyBtn");
+  if (aiAllSkyBtn) aiAllSkyBtn.addEventListener("click", function () { scatterSkyConstellations(false); });
+  var aiClearSkyBtn = $("#aiClearSkyBtn");
+  if (aiClearSkyBtn) {
+    aiClearSkyBtn.addEventListener("click", function () {
+      clearAiSky();
       setMsg("ai_bye");
     });
   }
-  if (aiPetBarAction) {
-    aiPetBarAction.addEventListener("click", function () {
-      if (aiPetMode === "party") runPartyBanterOnce();
-      else if (aiPetMode && AI_GIRLS[aiPetMode]) openAiPortrait(aiPetMode, { autoMinimize: false, isNew: false });
-    });
-  }
-  if (aiPetBarClose) {
-    aiPetBarClose.addEventListener("click", function () { dismissAiPets(); });
-  }
-  document.addEventListener("keydown", function (e) {
-    var layer = $("#aiPortraitLayer");
-    if (e.key === "Escape" && layer && !layer.hidden) {
-      closeAiPortrait(aiPortraitState.mode === "summon");
-    }
-  });
-  window.addEventListener("resize", function () {
-    if (!aiPets.length) return;
-    var b = petBounds();
-    for (var i = 0; i < aiPets.length; i++) {
-      aiPets[i].x = Math.max(b.minX, Math.min(b.maxX, aiPets[i].x));
-      aiPets[i].el.style.transform = "translate3d(" + Math.round(aiPets[i].x) + "px, 0, 0)";
-    }
-  });
   document.addEventListener("uv:lang", function () {
     if (aiDexRendered) renderAiDex();
-    updatePortraitCopy();
-    updatePetBar();
   });
 
-  /* 仅当用户此前主动召唤并保留了伴游时，刷新后静默恢复底部像素伴游（默认访客零请求） */
-  try {
-    var savedPet = localStorage.getItem("uvAiPet");
-    if (savedPet === "party") {
-      setTimeout(function () {
-        if (!aiPetMode && !aiPortraitState.id) launchAiParty(false);
-      }, 550);
-    } else if (savedPet && Object.prototype.hasOwnProperty.call(AI_GIRLS, savedPet)) {
-      setTimeout(function () {
-        if (!aiPetMode && !aiPortraitState.id) spawnAiPet(savedPet, false);
-      }, 550);
+  /* 刷新后若用户已激活夜空星座，按随机错峰间隔悄然排入夜空（默认未解锁访客零开销） */
+  (function restoreSavedSky() {
+    var saved = loadAiSky();
+    if (!saved.length) return;
+    var shuffled = saved.slice().sort(function () { return Math.random() - 0.5; });
+    for (var i = 0; i < shuffled.length; i++) {
+      ensureSkySlot(shuffled[i], false, 2.2 + i * 5.2 + Math.random() * 4.0);
     }
-  } catch (e) {}
+  })();
 
   var EASTER_EGGS = {
     "aero": enterAeroMode,
@@ -2005,22 +1359,23 @@
     "space": exitAeroMode,
     "reset": exitAeroMode,
     "exit": exitAeroMode,
-    "party": function () { return launchAiParty(true); },
-    "all": function () { return launchAiParty(true); },
-    "aigirls": function () { return launchAiParty(true); },
-    "茶话会": function () { return launchAiParty(true); },
-    "全员": function () { return launchAiParty(true); },
-    "bye": dismissAiPets,
-    "dismiss": dismissAiPets,
-    "sleep": dismissAiPets,
-    "收起": dismissAiPets,
-    "休眠": dismissAiPets
+    "sky": function () { return scatterSkyConstellations(true); },
+    "stars": function () { return scatterSkyConstellations(true); },
+    "all": function () { return scatterSkyConstellations(true); },
+    "party": function () { return scatterSkyConstellations(true); },
+    "星海": function () { return scatterSkyConstellations(true); },
+    "全员": function () { return scatterSkyConstellations(true); },
+    "bye": clearAiSky,
+    "clear": clearAiSky,
+    "dismiss": clearAiSky,
+    "熄灭": clearAiSky,
+    "收起": clearAiSky
   };
   for (var aiIdx = 0; aiIdx < AI_ORDER.length; aiIdx++) {
     (function (charId) {
-      var aliases = AI_GIRLS[charId].aliases;
+      var aliases = AI_CONSTELLATIONS[charId].aliases;
       for (var al = 0; al < aliases.length; al++) {
-        EASTER_EGGS[aliases[al]] = function () { return summonAiGirl(charId); };
+        EASTER_EGGS[aliases[al]] = function () { return summonConstellation(charId); };
       }
     })(AI_ORDER[aiIdx]);
   }
@@ -2030,9 +1385,9 @@
     ok:       { zh: "彩蛋已触发 —— 欢迎回到 2007。",       en: "Unlocked — welcome back to 2007." },
     switched: { zh: "已经在 Frutiger Aero 中，已为你切换场景。", en: "Already in Frutiger Aero — switched backdrop." },
     exit:     { zh: "气泡已戳破 —— 退潮返回深空。",       en: "Bubble popped — returning to deep space." },
-    ai:       { zh: "星海回响已接通 —— 正在召唤。",        en: "Signal locked — summoning companion." },
-    ai_party: { zh: "全员茶话会开场！点击小人即可互动。",   en: "All-8 Tea Party started! Click any pet to chat." },
-    ai_bye:   { zh: "像素伴游已收起休息。",                en: "Pixel companion tucked away to rest." },
+    ai:       { zh: "星轨已点亮 —— 抬头看夜空。",          en: "Constellation lit — look up at the night sky." },
+    ai_sky:   { zh: "八座星座已散布夜空，将不时错峰浮现。", en: "All 8 constellations scattered across the sky." },
+    ai_bye:   { zh: "夜空星轨已收起。",                   en: "Sky constellations cleared." },
     again:    { zh: "已经处于该状态。",                   en: "Already in this mode." },
     miss:     { zh: "这个码不对。再想想？",               en: "That code doesn't match. Try again?" }
   };
@@ -3021,6 +2376,7 @@
           tint: bi % 3 === 0 ? "172, 255, 224" : (bi % 3 === 1 ? "185, 240, 255" : "238, 226, 255")
         });
       }
+      layoutAiConstellations(W, H);
       bokehs = [];
       for (var ki = 0; ki < 12; ki++) {
         bokehs.push({
@@ -3048,6 +2404,7 @@
     }
 
     var frame = 0;
+    var lastTs = 0;
     function drawAeroBubbles() {
       for (var k = 0; k < bokehs.length; k++) {
         var bk = bokehs[k];
@@ -3098,10 +2455,14 @@
       }
     }
 
-    function draw() {
+    function draw(now) {
+      var ts = typeof now === "number" ? now : performance.now();
+      var dt = lastTs ? Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000)) : 0.016;
+      lastTs = ts;
       ctx.clearRect(0, 0, W, H);
       if (isAeroActive()) {
         drawAeroBubbles();
+        stepAndDrawAiConstellations(ctx, W, H, dt, false, true, reduced);
         if (!reduced) requestAnimationFrame(draw);
         return;
       }
@@ -3121,6 +2482,8 @@
         ctx.arc(s.x, y, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
+
+      stepAndDrawAiConstellations(ctx, W, H, dt, light, false, reduced);
 
       if (!reduced) {
         frame++;
@@ -3151,6 +2514,7 @@
     resize();
     draw();
     window.addEventListener("resize", resize);
+    aiSkyRedrawHook = function () { if (reduced) draw(); };
     document.addEventListener("uv:egg", function () { if (reduced) draw(); });
   })();
 
@@ -3373,4 +2737,5 @@
   window.uvGoogleReachable = function () { return googleReachable; };
   window.uvDefaultEngine = function () { return engineFor(googleReachable); };
   window.uvResolve = resolveQuery;
+  window.uvConstellations = function () { return aiSkySlots.map(function (s) { return { id: s.id, x: s.x, y: s.y, r: s.r, state: s.state, t: +s.t.toFixed(2), dur: +s.dur.toFixed(2) }; }); };
 })();

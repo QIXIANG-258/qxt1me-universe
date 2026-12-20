@@ -4047,37 +4047,21 @@ html[data-egg="aero"] .aero-dock {
 }
 
 /* =========================================================
-   形态 C：8 位 AI 娘彩蛋（2026-12-20）
-   专属召唤特效 + Salt 立绘浮层 + 底部像素伴游 + 8/8 图鉴 + 全员茶话会
-   默认访客首屏零图资请求；适配深空暗/亮态与 Frutiger Aero 玻璃态。
+   星空星座彩蛋（2026-12-20）
+   摒弃立绘与像素挂件：仅在夜空 #uvStars 背后以极简星点与星轨连线
+   不时异步错峰点缀已解锁的人物轮廓；纯 Canvas + 矢量 SVG，零图片请求。
    ========================================================= */
-.ai-fx-canvas[hidden],
-.ai-portrait-layer[hidden],
-.ai-pet-lane[hidden],
 .ai-dex-actions[hidden],
-.ai-portrait-new[hidden],
-#aiDismissModalBtn[hidden] {
+#aiAllSkyBtn[hidden],
+#aiClearSkyBtn[hidden] {
   display: none !important;
 }
 
-.ai-svg {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  display: block;
-}
-
-/* 弹窗允许在矮屏/移动端内部滚动，避免加入图鉴后截断 */
 #settingsModal .modal-card {
   max-height: min(88vh, 720px);
   overflow-y: auto;
 }
 
-/* ── 1. 设置弹窗内 8/8 剪影图鉴 ── */
 .ai-dex {
   margin-top: 1.15em;
   padding-top: 1.1em;
@@ -4127,7 +4111,7 @@ html[data-egg="aero"] .aero-dock {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 8px 4px 6px;
+  padding: 8px 4px 7px;
   border-radius: 10px;
   border: 1px solid rgba(var(--line-rgb), .13);
   background: rgba(var(--fg-rgb), .03);
@@ -4136,14 +4120,23 @@ html[data-egg="aero"] .aero-dock {
   cursor: default;
   transition: transform .22s cubic-bezier(.34, 1.56, .64, 1), border-color .22s ease, background .22s ease, box-shadow .22s ease, color .22s ease;
 }
-.ai-dex-sil {
-  width: 34px;
-  height: 48px;
+.ai-const-svg {
+  width: 40px;
+  height: 50px;
   display: block;
-  background-color: rgba(var(--fg-rgb), .22);
-  -webkit-mask: var(--sil-url) center / contain no-repeat;
-  mask: var(--sil-url) center / contain no-repeat;
-  transition: background-color .25s ease, filter .25s ease, transform .25s ease;
+  overflow: visible;
+}
+.ai-const-svg .cs-line {
+  fill: none;
+  stroke: rgba(var(--fg-rgb), .16);
+  stroke-width: 0.055;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke .25s ease;
+}
+.ai-const-svg .cs-dot {
+  fill: rgba(var(--fg-rgb), .24);
+  transition: fill .25s ease;
 }
 .ai-dex-name {
   font-size: .68rem;
@@ -4154,26 +4147,47 @@ html[data-egg="aero"] .aero-dock {
   text-overflow: ellipsis;
   max-width: 100%;
 }
+.ai-dex-dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ai-c, #c098ff);
+  box-shadow: 0 0 6px rgba(var(--ai-rgb, 192, 152, 255), .85);
+  opacity: 0;
+  transition: opacity .22s ease;
+}
 .ai-dex-slot.is-unlocked {
   cursor: pointer;
-  border-color: rgba(var(--ai-rgb, 200, 180, 255), .42);
-  background: radial-gradient(circle at 50% 35%, rgba(var(--ai-rgb, 200, 180, 255), .18) 0%, rgba(var(--ai-rgb, 200, 180, 255), .04) 72%);
+  border-color: rgba(var(--ai-rgb, 200, 180, 255), .38);
+  background: radial-gradient(circle at 50% 40%, rgba(var(--ai-rgb, 200, 180, 255), .16) 0%, rgba(var(--ai-rgb, 200, 180, 255), .03) 74%);
   color: rgb(var(--fg-rgb));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 4px 14px rgba(var(--ai-rgb, 200, 180, 255), .14);
 }
-.ai-dex-slot.is-unlocked .ai-dex-sil {
-  background-color: var(--ai-c, #c098ff);
-  filter: drop-shadow(0 0 8px rgba(var(--ai-rgb, 200, 180, 255), .55));
+.ai-dex-slot.is-unlocked .ai-const-svg .cs-line {
+  stroke: rgba(var(--ai-rgb, 200, 180, 255), .56);
+}
+.ai-dex-slot.is-unlocked .ai-const-svg .cs-dot {
+  fill: var(--ai-c, #c098ff);
+}
+.ai-dex-slot.is-unlocked .ai-const-svg .cs-dot.is-mag3 {
+  fill: #ffffff;
+  filter: drop-shadow(0 0 2px var(--ai-c, #c098ff));
+}
+.ai-dex-slot.is-in-sky .ai-dex-dot {
+  opacity: 1;
+}
+.ai-dex-slot.is-in-sky {
+  border-color: rgba(var(--ai-rgb, 200, 180, 255), .62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 4px 14px rgba(var(--ai-rgb, 200, 180, 255), .18);
 }
 .ai-dex-slot.is-unlocked:hover,
 .ai-dex-slot.is-unlocked:focus-visible {
   transform: translateY(-2px);
-  border-color: rgba(var(--ai-rgb, 200, 180, 255), .78);
+  border-color: rgba(var(--ai-rgb, 200, 180, 255), .84);
   box-shadow: 0 6px 18px rgba(var(--ai-rgb, 200, 180, 255), .28);
   outline: none;
-}
-.ai-dex-slot.is-unlocked:hover .ai-dex-sil {
-  transform: scale(1.06);
 }
 .ai-dex-actions {
   display: flex;
@@ -4181,513 +4195,17 @@ html[data-egg="aero"] .aero-dock {
   gap: 8px;
   margin-top: 10px;
 }
-.ai-party-btn {
-  border-color: rgba(232, 198, 255, .48);
-  background: linear-gradient(135deg, rgba(192, 152, 255, .24) 0%, rgba(92, 184, 255, .24) 55%, rgba(255, 158, 87, .24) 100%);
+.ai-sky-btn {
+  border-color: rgba(214, 198, 255, .48);
+  background: linear-gradient(135deg, rgba(192, 152, 255, .20) 0%, rgba(92, 184, 255, .20) 100%);
   color: rgb(var(--fg-rgb));
 }
-.ai-party-btn:hover {
-  border-color: rgba(232, 198, 255, .82);
+.ai-sky-btn:hover {
+  border-color: rgba(214, 198, 255, .82);
   filter: brightness(1.08);
 }
 
-/* ── 2. 专属召唤特效全屏画布 ── */
-.ai-fx-canvas {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  z-index: 9998;
-  pointer-events: none;
-}
-
-/* ── 3. Salt 立绘展示浮层（居中下方，破框立绘） ── */
-.ai-portrait-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 92;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 20px 16px 34px;
-  pointer-events: none;
-}
-.ai-portrait-scrim {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 50% 62%, rgba(var(--ai-rgb, 192, 152, 255), .14) 0%, rgba(5, 8, 18, .66) 68%);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  pointer-events: auto;
-  opacity: 0;
-  transition: opacity .34s var(--ease);
-}
-.ai-portrait-layer.is-open .ai-portrait-scrim {
-  opacity: 1;
-}
-.ai-portrait-card {
-  position: relative;
-  z-index: 1;
-  pointer-events: auto;
-  width: min(636px, calc(100vw - 28px));
-  min-height: 296px;
-  display: grid;
-  grid-template-columns: 244px minmax(0, 1fr);
-  align-items: end;
-  gap: 18px;
-  padding: 22px 26px 22px 14px;
-  border-radius: 18px;
-  border: 1px solid rgba(var(--ai-rgb, 192, 152, 255), .42);
-  background:
-    radial-gradient(110% 95% at 18% 92%, rgba(var(--ai-rgb, 192, 152, 255), .18) 0%, transparent 62%),
-    linear-gradient(155deg, rgba(16, 20, 34, .92) 0%, rgba(9, 12, 22, .95) 100%);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .14),
-    0 24px 64px rgba(0, 0, 0, .62),
-    0 0 42px rgba(var(--ai-rgb, 192, 152, 255), .22);
-  color: #f2f2f6;
-  overflow: visible;
-  opacity: 0;
-  transform: translate3d(0, 30px, 0) scale(.95);
-  transition: opacity .36s cubic-bezier(.22, 1, .36, 1), transform .46s cubic-bezier(.22, 1, .36, 1);
-}
-.ai-portrait-layer.is-open .ai-portrait-card {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-}
-.ai-card-x {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 30px;
-  height: 30px;
-  border: 1px solid rgba(255, 255, 255, .14);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .06);
-  color: rgba(242, 242, 246, .78);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 3;
-  transition: background .18s ease, color .18s ease, transform .18s ease;
-}
-.ai-card-x:hover,
-.ai-card-x:focus-visible {
-  background: rgba(var(--ai-rgb, 192, 152, 255), .28);
-  color: #fff;
-  transform: rotate(90deg);
-  outline: none;
-}
-
-.ai-portrait-figure {
-  position: relative;
-  align-self: end;
-  height: 274px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  margin-bottom: -22px;
-  margin-left: -14px;
-  padding-left: 14px;
-  pointer-events: none;
-  clip-path: inset(-120px -24px 0 0 round 0 0 0 17px);
-}
-.ai-portrait-aura {
-  position: absolute;
-  left: 50%;
-  bottom: 18px;
-  width: 230px;
-  height: 230px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--ai-rgb, 192, 152, 255), .36) 0%, rgba(var(--ai-rgb, 192, 152, 255), .10) 48%, transparent 72%);
-  filter: blur(12px);
-}
-.ai-portrait-img {
-  position: relative;
-  z-index: 1;
-  display: block;
-  width: auto;
-  height: 356px;
-  max-width: 268px;
-  object-fit: contain;
-  object-position: bottom center;
-  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, .52)) drop-shadow(0 0 18px rgba(var(--ai-rgb, 192, 152, 255), .28));
-  transform-origin: bottom center;
-  opacity: 0;
-  transform: translate3d(-10px, 16px, 0) scale(.94);
-  transition: opacity .42s cubic-bezier(.22, 1, .36, 1), transform .5s cubic-bezier(.22, 1, .36, 1);
-}
-.ai-portrait-layer.is-open .ai-portrait-img {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-}
-
-.ai-portrait-info {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 6px 8px 4px 0;
-  min-width: 0;
-}
-.ai-portrait-badges {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-.ai-portrait-tag {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 9px;
-  border-radius: 999px;
-  border: 1px solid rgba(var(--ai-rgb, 192, 152, 255), .55);
-  background: rgba(var(--ai-rgb, 192, 152, 255), .16);
-  color: var(--ai-c, #c098ff);
-  font-family: var(--f-cn);
-  font-size: .7rem;
-  font-weight: 600;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.ai-portrait-new {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #ffe08a, #ff9e57);
-  color: #1c1204;
-  font-family: var(--f-cn);
-  font-size: .66rem;
-  font-weight: 700;
-  letter-spacing: .1em;
-}
-.ai-portrait-name {
-  margin: 0;
-  font-family: var(--f-serif-d);
-  font-size: 1.55rem;
-  font-weight: 600;
-  letter-spacing: .06em;
-  line-height: 1.2;
-  color: #fff;
-}
-.ai-portrait-role {
-  margin: -2px 0 2px;
-  font-family: var(--f-cn);
-  font-size: .78rem;
-  letter-spacing: .08em;
-  color: var(--ai-c, #c098ff);
-  opacity: .92;
-}
-.ai-portrait-quote {
-  margin: 2px 0 6px;
-  padding: 10px 13px;
-  border-radius: 11px;
-  border-left: 2.5px solid var(--ai-c, #c098ff);
-  background: rgba(255, 255, 255, .055);
-  font-family: var(--f-cn);
-  font-size: .88rem;
-  line-height: 1.65;
-  color: rgba(244, 245, 252, .94);
-  min-height: 3.4em;
-}
-.ai-portrait-btns {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 2px;
-}
-.ai-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 7px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .20);
-  background: rgba(255, 255, 255, .07);
-  color: rgba(244, 245, 252, .92);
-  font-family: var(--f-cn);
-  font-size: .78rem;
-  letter-spacing: .06em;
-  cursor: pointer;
-  transition: transform .18s cubic-bezier(.34, 1.56, .64, 1), background .18s ease, border-color .18s ease, box-shadow .18s ease;
-}
-.ai-btn:hover,
-.ai-btn:focus-visible {
-  transform: translateY(-1px);
-  border-color: rgba(var(--ai-rgb, 192, 152, 255), .65);
-  background: rgba(var(--ai-rgb, 192, 152, 255), .18);
-  outline: none;
-}
-.ai-btn-primary {
-  border-color: rgba(var(--ai-rgb, 192, 152, 255), .72);
-  background: linear-gradient(135deg, rgba(var(--ai-rgb, 192, 152, 255), .36) 0%, rgba(var(--ai-rgb, 192, 152, 255), .18) 100%);
-  color: #fff;
-  box-shadow: 0 4px 16px rgba(var(--ai-rgb, 192, 152, 255), .24);
-}
-.ai-portrait-hint {
-  font-family: var(--f-cn);
-  font-size: .7rem;
-  letter-spacing: .03em;
-  color: rgba(220, 224, 240, .52);
-  margin-top: 2px;
-}
-.ai-portrait-timer {
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--ai-c, #c098ff), rgba(255, 255, 255, .65));
-  transform-origin: left center;
-  transform: scaleX(0);
-  opacity: 0;
-}
-.ai-portrait-card.is-auto .ai-portrait-timer {
-  opacity: .85;
-  animation: aiAutoTimer 6.2s linear forwards;
-}
-.ai-portrait-card.is-auto:hover .ai-portrait-timer {
-  animation-play-state: paused;
-}
-@keyframes aiAutoTimer {
-  0%   { transform: scaleX(1); }
-  100% { transform: scaleX(0); }
-}
-
-/* ── 4. 底部边缘像素伴游泳道（不挡中屏四团星云/气泡球） ── */
-.ai-pet-lane {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 156px;
-  z-index: 32;
-  pointer-events: none;
-  overflow: visible;
-}
-.ai-pet {
-  position: absolute;
-  bottom: 6px;
-  left: 0;
-  width: 68px;
-  height: 102px;
-  pointer-events: auto;
-  cursor: pointer;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-}
-.ai-pet-body {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-origin: bottom center;
-  transition: transform .22s cubic-bezier(.34, 1.56, .64, 1);
-}
-.ai-pet:hover .ai-pet-body {
-  transform: translateY(-3px);
-}
-.ai-pet.is-walk:not(.has-walk) .ai-pet-body {
-  animation: aiPetStep .56s ease-in-out infinite alternate;
-}
-@keyframes aiPetStep {
-  0%   { transform: translateY(0) rotate(-1.4deg); }
-  100% { transform: translateY(-4px) rotate(1.4deg); }
-}
-.ai-pet.is-hop .ai-pet-body {
-  animation: aiPetHop .52s cubic-bezier(.34, 1.56, .64, 1) !important;
-}
-@keyframes aiPetHop {
-  0%   { transform: translateY(0) scale(1, 1); }
-  30%  { transform: translateY(-20px) scale(.94, 1.08); }
-  68%  { transform: translateY(2px) scale(1.06, .94); }
-  100% { transform: translateY(0) scale(1, 1); }
-}
-.ai-pet-shadow {
-  position: absolute;
-  left: 50%;
-  bottom: 2px;
-  width: 44px;
-  height: 10px;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(var(--ai-rgb, 192, 152, 255), .45) 0%, rgba(0, 0, 0, .42) 55%, transparent 78%);
-  pointer-events: none;
-}
-.ai-pet-sprite,
-.ai-pet-walk {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 68px;
-  height: 102px;
-  background-repeat: no-repeat;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .48));
-}
-.ai-pet-sprite {
-  background-size: 400% 100%;
-  background-position: calc(var(--frame, 0) * 100% / 3) 0;
-}
-.ai-pet-walk {
-  background-size: calc(var(--wcols, 12) * 100%) 100%;
-  background-position: calc(var(--wframe, 0) * 100% / (var(--wcols, 12) - 1)) 0;
-  opacity: 0;
-  pointer-events: none;
-}
-.ai-pet.is-flip:not(.has-walk) .ai-pet-sprite {
-  transform: scaleX(-1);
-}
-.ai-pet.is-walking-sprite .ai-pet-sprite {
-  opacity: 0;
-}
-.ai-pet.is-walking-sprite .ai-pet-walk {
-  opacity: 1;
-}
-.ai-pet.is-walk-right .ai-pet-walk {
-  transform: scaleX(-1);
-}
-.ai-pet-tag {
-  position: absolute;
-  left: 50%;
-  bottom: -2px;
-  transform: translateX(-50%);
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: rgba(10, 14, 26, .82);
-  border: 1px solid rgba(var(--ai-rgb, 192, 152, 255), .45);
-  color: var(--ai-c, #c098ff);
-  font-family: var(--f-cn);
-  font-size: .62rem;
-  letter-spacing: .04em;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .2s ease;
-}
-.ai-pet:hover .ai-pet-tag,
-.ai-pet.is-speaking .ai-pet-tag {
-  opacity: 1;
-}
-.ai-pet.is-speaking {
-  z-index: 4;
-}
-.ai-pet-bubble {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 6px);
-  transform: translateX(-50%) translateY(8px) scale(.92);
-  width: max-content;
-  min-width: 112px;
-  max-width: min(260px, 64vw);
-  padding: 7px 12px;
-  border-radius: 13px;
-  border: 1px solid rgba(var(--ai-rgb, 192, 152, 255), .48);
-  background: rgba(12, 16, 30, .90);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, .45), 0 0 18px rgba(var(--ai-rgb, 192, 152, 255), .18);
-  color: #f3f5fc;
-  font-family: var(--f-cn);
-  font-size: .75rem;
-  line-height: 1.5;
-  letter-spacing: .02em;
-  text-align: left;
-  white-space: normal;
-  word-break: break-word;
-  opacity: 0;
-  pointer-events: none;
-  z-index: 5;
-  transition: opacity .22s ease, transform .28s cubic-bezier(.34, 1.56, .64, 1);
-}
-.ai-pet-bubble::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 100%;
-  width: 8px;
-  height: 8px;
-  margin-left: -4px;
-  margin-top: -4px;
-  transform: rotate(45deg);
-  background: rgba(12, 16, 30, .92);
-  border-right: 1px solid rgba(var(--ai-rgb, 192, 152, 255), .48);
-  border-bottom: 1px solid rgba(var(--ai-rgb, 192, 152, 255), .48);
-}
-.ai-pet-bubble.is-show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0) scale(1);
-}
-
-/* 右下角极简伴游控制小胶囊（不挡左下统计，Aero 态自动让位到 #aeroDock 正上方） */
-.ai-pet-bar {
-  position: fixed;
-  right: 18px;
-  bottom: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 6px 4px 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(var(--ai-rgb, 192, 152, 255), .32);
-  background: rgba(10, 14, 26, .78);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .38);
-  color: rgba(242, 244, 252, .88);
-  font-family: var(--f-cn);
-  font-size: .71rem;
-  letter-spacing: .04em;
-  pointer-events: auto;
-  opacity: .74;
-  transition: opacity .22s ease, border-color .22s ease, bottom .25s ease;
-  z-index: 36;
-}
-html[data-egg="aero"] .ai-pet-bar {
-  bottom: 66px;
-}
-.ai-pet-bar:hover,
-.ai-pet-bar:focus-within {
-  opacity: 1;
-  border-color: rgba(var(--ai-rgb, 192, 152, 255), .62);
-}
-.ai-pet-bar-title {
-  color: var(--ai-c, #c098ff);
-  font-weight: 600;
-  white-space: nowrap;
-}
-.ai-pet-bar-btn {
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, .14);
-  background: rgba(255, 255, 255, .07);
-  color: rgba(244, 245, 252, .9);
-  font: inherit;
-  font-size: .68rem;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background .16s ease, border-color .16s ease;
-}
-.ai-pet-bar-btn:hover,
-.ai-pet-bar-btn:focus-visible {
-  background: rgba(var(--ai-rgb, 192, 152, 255), .26);
-  border-color: rgba(var(--ai-rgb, 192, 152, 255), .62);
-  outline: none;
-}
-.ai-pet-bar-close {
-  padding: 2px 7px;
-  font-size: .8rem;
-  line-height: 1.1;
-}
-
-/* ── 5. 浅色与 Frutiger Aero 彩蛋共存适配 ── */
+/* Frutiger Aero 彩蛋玻璃态适配 */
 html[data-egg="aero"] .ai-dex-count {
   background: rgba(255, 255, 255, .74);
   border-color: rgba(10, 95, 168, .28);
@@ -4703,153 +4221,13 @@ html[data-egg="aero"] .ai-dex-slot {
   border-color: rgba(10, 95, 168, .20);
   color: rgba(5, 43, 79, .54);
 }
-html[data-egg="aero"] .ai-dex-sil {
-  background-color: rgba(5, 43, 79, .24);
-}
 html[data-egg="aero"] .ai-dex-slot.is-unlocked {
-  background: linear-gradient(180deg, rgba(255, 255, 255, .88) 0%, rgba(var(--ai-rgb, 192, 152, 255), .22) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .88) 0%, rgba(var(--ai-rgb, 192, 152, 255), .20) 100%);
   border-color: rgba(var(--ai-rgb, 192, 152, 255), .72);
   color: #04284a;
 }
-html[data-egg="aero"] .ai-party-btn {
+html[data-egg="aero"] .ai-sky-btn {
   background: linear-gradient(180deg, #a7ecff 0%, #58b8ff 50%, #3a86e8 100%);
   color: #fff;
   border-color: rgba(8, 86, 168, .55);
-}
-html[data-egg="aero"] .ai-portrait-scrim {
-  background: radial-gradient(circle at 50% 62%, rgba(255, 255, 255, .18) 0%, rgba(5, 48, 92, .42) 72%);
-}
-html[data-egg="aero"] .ai-portrait-card {
-  border: 1.5px solid rgba(255, 255, 255, .88);
-  background: linear-gradient(180deg, rgba(250, 254, 255, .92) 0%, rgba(218, 244, 255, .86) 52%, rgba(196, 234, 254, .88) 100%);
-  box-shadow: inset 0 1px 0 #fff, 0 22px 54px rgba(4, 48, 92, .34), 0 0 0 1px rgba(10, 102, 178, .24);
-  color: #04284a;
-}
-html[data-egg="aero"] .ai-portrait-name {
-  color: #04284a;
-}
-html[data-egg="aero"] .ai-portrait-role {
-  color: #0a5fa6;
-}
-html[data-egg="aero"] .ai-portrait-tag {
-  background: rgba(10, 111, 194, .12);
-  border-color: rgba(10, 111, 194, .38);
-  color: #064d8c;
-}
-html[data-egg="aero"] .ai-portrait-quote {
-  background: rgba(255, 255, 255, .74);
-  color: #052b4f;
-}
-html[data-egg="aero"] .ai-portrait-hint {
-  color: #235985;
-}
-html[data-egg="aero"] .ai-btn {
-  background: rgba(255, 255, 255, .78);
-  border-color: rgba(10, 102, 178, .32);
-  color: #042b52;
-}
-html[data-egg="aero"] .ai-btn-primary {
-  background: linear-gradient(180deg, #7be0ff 0%, #24a9ea 49%, #0a82cc 51%, #23b8f0 100%);
-  border-color: rgba(8, 102, 178, .52);
-  color: #fff;
-  text-shadow: 0 1px 2px rgba(3, 46, 88, .5);
-}
-html[data-egg="aero"] .ai-card-x {
-  background: rgba(255, 255, 255, .72);
-  border-color: rgba(10, 102, 178, .28);
-  color: #05335e;
-}
-html[data-egg="aero"] .ai-pet-bubble,
-html[data-egg="aero"] .ai-pet-bar,
-html[data-egg="aero"] .ai-pet-tag {
-  background: linear-gradient(180deg, rgba(255, 255, 255, .94) 0%, rgba(214, 243, 255, .88) 100%);
-  border-color: rgba(255, 255, 255, .90);
-  color: #04294a;
-  box-shadow: inset 0 1px 0 #fff, 0 8px 22px rgba(4, 48, 92, .24);
-}
-html[data-egg="aero"] .ai-pet-bubble::after {
-  background: rgba(218, 245, 255, .94);
-  border-color: rgba(255, 255, 255, .90);
-}
-html[data-egg="aero"] .ai-pet-bar-title {
-  color: #065394;
-}
-html[data-egg="aero"] .ai-pet-bar-btn {
-  background: rgba(255, 255, 255, .80);
-  border-color: rgba(10, 102, 178, .28);
-  color: #05335e;
-}
-
-/* 伴游活跃时让底部提示字样轻轻让位，避免与像素小人头顶重叠 */
-body.has-ai-pets .cosmos-tip {
-  opacity: .22;
-  transition: opacity .25s ease;
-}
-body.has-ai-pets .scroll-cue {
-  opacity: .18;
-  transition: opacity .25s ease;
-}
-body.has-ai-pets .scroll-cue:hover {
-  opacity: .9;
-}
-
-/* ── 6. 移动端与降动效适配 ── */
-@media (max-width: 640px) {
-  .ai-portrait-layer {
-    padding: 14px 12px 20px;
-  }
-  .ai-portrait-card {
-    grid-template-columns: 1fr;
-    gap: 8px;
-    padding: 14px 16px 16px;
-    min-height: 0;
-  }
-  .ai-portrait-figure {
-    height: 196px;
-    margin-bottom: 0;
-    margin-left: 0;
-    padding-left: 0;
-    clip-path: inset(-90px -24px 0 -24px);
-  }
-  .ai-portrait-img {
-    height: 238px;
-    max-width: 210px;
-  }
-  .ai-portrait-name {
-    font-size: 1.28rem;
-  }
-  .ai-portrait-quote {
-    font-size: .82rem;
-    min-height: 0;
-  }
-  .ai-pet-lane {
-    height: 124px;
-  }
-  .ai-pet {
-    width: 54px;
-    height: 81px;
-    bottom: 42px;
-  }
-  .ai-pet-sprite,
-  .ai-pet-walk {
-    width: 54px;
-    height: 81px;
-  }
-  .ai-pet-bar {
-    right: 10px;
-    bottom: 52px;
-    font-size: .68rem;
-  }
-  html[data-egg="aero"] .ai-pet-bar {
-    bottom: 62px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .ai-portrait-img,
-  .ai-pet.is-walk .ai-pet-body,
-  .ai-pet.is-hop .ai-pet-body,
-  .ai-portrait-card.is-auto .ai-portrait-timer {
-    animation: none !important;
-  }
 }
