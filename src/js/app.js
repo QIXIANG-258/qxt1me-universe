@@ -323,57 +323,27 @@
   }
 
   /* ---------------------------------------------------------
-     5b. 设置弹窗 + 神秘码（2026-10-14）
-     骨架与「关于」完全一致（三条关闭路径 + 焦点归还），
-     这里只多一件事：把输入的码与 UNLOCK_CODE 比对。
-
-     ★ 关于「神秘码」本身，两层必须分清：
-       ① 它是**彩蛋/防误入**，不是安全机制。码就写在这个文件里，
-          任何人打开 DevTools 或直接读 app.js 都能看到；localStorage
-          也能手动改。所以它只挡住了「随便点进来的陌生人」，
-          **绝不能**拿它保护任何真正私密的东西。
-          https://gis.qxtime.dev/ 本身是公开可访问的，
-          这里做的只是「不在导航里给他看」。
-       ② 解锁结果持久化的键是 uvUnlock，值固定为 "1"
-          （不是存码本身 —— 存码等于把码留在本地明文里，
-           而且以后改码时旧访客会莫名其妙失效）。
+     5b. 设置弹窗 + 神秘码（2026-10-14 新增；2026-12-20 保留为彩蛋入口）
+     骨架与「关于」完全一致（三条关闭路径 + 焦点归还）。
+     后续新增彩蛋只需在 EASTER_EGGS 中登记 `小写码: function() { ... }` 即可。
      --------------------------------------------------------- */
-  var UNLOCK_CODE = "sicaugis";
+  var EASTER_EGGS = {};
 
   var settingsBtn = $("#settingsBtn");
   var settingsModal = $("#settingsModal");
 
-  /* 反馈文案：两种语言各一份，跟着 data-zh/data-en 的当前语言走。
-     ⚠️ 不放进 data-zh/data-en 属性里 —— 那是**静态**文案，
-        这两条的结果依赖用户输入，必须由 JS 现算。 */
+  /* 反馈文案：两种语言各一份，跟着 data-zh/data-en 的当前语言走。 */
   var MSG = {
-    ok:    { zh: "该有的都在了 —— 回首页看看。", en: "Everything is in place — take a look at the home page." },
+    ok:    { zh: "彩蛋已触发 —— 看看页面吧。", en: "Easter egg unlocked — take a look around." },
     again: { zh: "已经解锁过了。",             en: "Already unlocked." },
     miss:  { zh: "这个码不对。再想想？",        en: "That code doesn't match. Try again?" }
   };
-
-  function isUnlocked() {
-    try { return localStorage.getItem("uvUnlock") === "1"; } catch (e) { return false; }
-  }
-
-  /* 应用解锁状态。★ 只改 <html data-gis>，不碰 #gisEntry.hidden ——
-     两处都能让 gis 出现，但同时做会打架（一个改属性、一个改元素），
-     而且**首帧**必须由 CSS 独力完成（内联脚本时 #gisEntry 还不存在）。 */
-  function applyUnlock() {
-    if (isUnlocked()) document.documentElement.setAttribute("data-gis", "on");
-    else document.documentElement.removeAttribute("data-gis");
-    if (typeof refreshClusters === "function") refreshClusters();
-    try { document.dispatchEvent(new CustomEvent("uv:unlock")); } catch (e) {}
-  }
-  applyUnlock();
 
   function setMsg(key) {
     var el = $("#secretMsg");
     if (!el) return;
     var lang = document.documentElement.lang === "en" ? "en" : "zh";
     el.textContent = key ? MSG[key][lang] : "";
-    /* 失败档压到 --fg-weak（灰阶区分，不用红色 —— 家族铁律「界面零彩度」）。
-       ⚠️ 清空时必须同时摘掉这个类，否则下次成功也还是灰的。 */
     if (key === "miss") el.classList.add("is-miss");
     else el.classList.remove("is-miss");
   }
@@ -381,25 +351,17 @@
   function submitSecret() {
     var input = $("#secretInput");
     if (!input) return;
-    var v = input.value.trim();
+    var key = input.value.trim().toLowerCase();
+    var handler = key && Object.prototype.hasOwnProperty.call(EASTER_EGGS, key)
+      ? EASTER_EGGS[key]
+      : null;
 
-    /* 大小写不敏感 + 去首尾空白：这个码是给人手打的，
-       因为大小写没进去就「不对」属于刁难，不是安全。
-       （真安全靠的不是这个码，见上面的说明。） */
-    if (v.toLowerCase() === UNLOCK_CODE) {
-      if (isUnlocked()) {
-        setMsg("again");
-      } else {
-        try { localStorage.setItem("uvUnlock", "1"); } catch (e) {}
-        applyUnlock();
-        setMsg("ok");
-      }
+    if (typeof handler === "function") {
+      var res = handler();
+      setMsg(res === "again" ? "again" : "ok");
       input.value = "";
     } else {
       setMsg("miss");
-      /* 不清空、也不抖动 —— 保留用户刚打的，方便改一个字符重试。
-         ⚠️ 不自动聚焦/不弹 alert：alert 会打断，且和弹窗的
-            Esc 关闭路径冲突（alert 里的 Esc 关的是 alert）。 */
     }
   }
 
@@ -875,17 +837,13 @@
 
     function visitTargets() {
       var isEn = document.documentElement.lang === "en";
-      var list = [
+      return [
         { key: "blog", url: BLOG,  label: isEn ? "Photo Blog" : "摄影博客" },
         { key: "gear", url: GEAR,  label: isEn ? "Gear Index" : "器材筛选库" },
         { key: "2048", url: G2048, label: isEn ? "2048 Game"  : "2048 小游戏" },
         { key: "osu",        url: OSU,   label: isEn ? "osu! Lab"   : "osu! 音游工具" },
         { key: "qmarkdownx", url: QMD,   label: "Qmarkdownx" }
       ];
-      if (document.documentElement.getAttribute("data-gis") === "on") {
-        list.push({ key: "gis", url: "https://gis.qxtime.dev/", label: isEn ? "GIS Guide" : "GIS 学习指南" });
-      }
-      return list;
     }
 
     function renderVisits(d) {
@@ -937,8 +895,7 @@
     }
 
     function loadClusterVisits() {
-      var hasGis = document.documentElement.getAttribute("data-gis") === "on";
-      var url = "/api/visits?cluster=1" + (hasGis ? "&gis=1" : "") + "&t=" + Date.now();
+      var url = "/api/visits?cluster=1&t=" + Date.now();
       clusterLoading = true;
       if (visitsRefresh) visitsRefresh.classList.add("is-spinning");
       renderClusterVisits();
@@ -1016,13 +973,10 @@
         });
     }
 
-    /* 语言切换 / 神秘码解锁时同步重渲染 */
+    /* 语言切换时同步重渲染 */
     document.addEventListener("uv:lang", function () {
       if (lastVisits) renderVisits(lastVisits);
       if (visitsMon && visitsMon.classList.contains("is-open")) renderClusterVisits();
-    });
-    document.addEventListener("uv:unlock", function () {
-      if (visitsMon && visitsMon.classList.contains("is-open")) loadClusterVisits();
     });
 
     loadVisits();
@@ -1151,7 +1105,6 @@
 
   function visibleSats(cl) {
     return Array.prototype.slice.call(cl.querySelectorAll(".sat-field a")).filter(function (a) {
-      if (a.id === "gisEntry") return document.documentElement.getAttribute("data-gis") === "on";
       return !a.hidden;
     });
   }
@@ -1471,8 +1424,7 @@
     }
 
     function pingCluster() {
-      var hasGis = document.documentElement.getAttribute("data-gis") === "on";
-      var url = "/api/ping?cluster=1" + (hasGis ? "&gis=1" : "") + "&t=" + Date.now();
+      var url = "/api/ping?cluster=1&t=" + Date.now();
       return fetch(url, { cache: "no-store", method: "GET" })
         .then(function (r) {
           if (r.ok && (r.headers.get("content-type") || "").indexOf("json") >= 0) {
@@ -1485,7 +1437,7 @@
 
     function clusterTargets() {
       var isEn = document.documentElement.lang === "en";
-      var list = [
+      return [
         { key: "universe", label: isEn ? "universe" : "universe · 总入口" },
         { key: "blog",     label: isEn ? "Photo Blog" : "摄影博客" },
         { key: "gear",     label: isEn ? "Gear Index" : "器材筛选库" },
@@ -1493,10 +1445,6 @@
         { key: "osu",        label: isEn ? "osu! Lab" : "osu! 音游工具" },
         { key: "qmarkdownx", label: "Qmarkdownx" }
       ];
-      if (document.documentElement.getAttribute("data-gis") === "on") {
-        list.push({ key: "gis", label: isEn ? "GIS Guide" : "GIS 学习指南" });
-      }
-      return list;
     }
 
     function renderPopList() {

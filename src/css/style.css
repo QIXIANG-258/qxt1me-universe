@@ -1982,7 +1982,7 @@ html[data-theme="light"] .visits-rail-clip {
      .modal[hidden]   （.modal 是 flex）
    这次新增的两处同样是 flex 容器，所以同样必须补：
 
-   ① .container a[hidden] —— gis 入口。.container a 是 display:flex，
+   ① .container a[hidden] —— .container a 是 display:flex，
       不补这条「隐藏」实际不生效（元素照常显示），而且**不会有任何报错**
       —— 是最难发现的那种失败：看起来像「代码没写」，实际是写了被盖掉。
    ② .soon[hidden] —— .soon 也是 flex，一并补上，防止以后有人给
@@ -1991,18 +1991,6 @@ html[data-theme="light"] .visits-rail-clip {
 .container a[hidden],
 .soon[hidden] {
   display: none;
-}
-
-/* 神秘码解锁后，gis 入口才出现。
-   用属性选择器挂在 <html data-gis="on"> 上，而不是由 JS 直接改
-   element.hidden —— 因为解锁状态要在**首帧**（app.js 还没加载时）就生效，
-   见 index.html 的 <head> 内联脚本。
-   ⚠️ 这两条要放在 .container a[hidden] **之后**：两者特异性相同
-      （0,2,1 vs 0,2,1 —— html[data-gis] #gisEntry 是 1 元素+1 属性+1 id，
-      .container a[hidden] 是 2 类+1 属性），后者更高，所以这里需要
-      用同样的 [hidden] 把 display 再改回来，靠**顺序**取胜。 */
-html[data-gis="on"] .container a#gisEntry[hidden] {
-  display: flex;
 }
 
 /* ---------------------------------------------------------
@@ -2801,7 +2789,6 @@ html[data-theme="light"] .cosmos .sat-field a {
   transition: transform .25s var(--ease), opacity .25s ease;
 }
 .cosmos .sat-field a[hidden] { display: none !important; }
-html[data-gis="on"] #gisEntry { display: inline-flex !important; }
 .cosmos .sat-field a .ico {
   width: 18px;
   height: 18px;

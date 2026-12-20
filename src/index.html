@@ -37,21 +37,11 @@
     <meta name="twitter:description" content="universe — 憩想的个人网页导航：摄影博客、器材筛选库与其他子站的总入口。" />
     <meta name="twitter:image" content="https://universe.qxtime.dev/og-cover.png" />
 
-    <!-- 首帧应用已保存的主题、语言与「神秘码」解锁状态，
-         避免深/浅切换、中英切换、以及 gis 入口出现时闪一下。 -->
+    <!-- 首帧应用已保存的语言，避免中英切换时闪一下。 -->
     <script>
       try {
         var _l = localStorage.getItem("uvLang");
         if (_l === "en") document.documentElement.setAttribute("lang", "en");
-
-        /* 神秘码解锁：**必须在这里做，不能等 app.js**（它在 </body> 前才加载）。
-           否则解锁过的访客每次刷新都会先渲染出「没有 gis」的导航，再补上一条
-           —— 视觉上就是导航跳了一下。这个内联脚本在 <body> 解析前执行，
-           但 #gisEntry 还不存在，所以改成在 <html> 上打标记，
-           由 CSS 的 html[data-gis="on"] #gisEntry 展示（见 style.css）。 */
-        if (localStorage.getItem("uvUnlock") === "1") {
-          document.documentElement.setAttribute("data-gis", "on");
-        }
       } catch (e) {}
     </script>
 
@@ -60,7 +50,7 @@
     <link rel="preload" href="fonts/qx-serif-semibold-uv.woff2?v=46e7615db7" as="font" type="font/woff2" crossorigin />
     <!-- 自托管字体声明 -->
     <link rel="stylesheet" href="css/fonts.css?v=c5623db5c3" />
-    <link rel="stylesheet" href="css/style.css?v=325e83a778" />
+    <link rel="stylesheet" href="css/style.css?v=ead5799944" />
     <!-- 站点图标（2026-10-07）：源图是一张光圈/快门线稿。
          ⚠️ 图标**自带深色圆角底**（站点暖黑 #0f0f0f）+ 暖白线稿 ——
             不能做「透明底 + 深色线」，否则浏览器深色主题的标签栏上会看不见
@@ -204,22 +194,9 @@
       </div>
     </div>
 
-    <!-- 设置（2026-10-14 作者要求新增）—— 右上角齿轮按钮打开。
-         目前只有一项「神秘码」。
-
-         ★ 设计意图（作者原话）：「gis 对外人是不显现的，需要在设置里面
-           输入一串神秘码才能让它显示在站点导航里面」。
-           即：**默认状态就是「没有这个站」**，不是「有个灰掉的入口」——
-           所以 gis 那条 <a> 直接带 hidden，解锁前连占位都没有。
-
-         ⚠️ 为什么不是「输密码然后弹提示说对了」这种一次性彩蛋：
-            那样一旦关掉页面就忘了，用户下次来还是找不到 gis。
-            所以解锁结果要**持久化**（localStorage），并与主题/语言
-            同一套「首帧就应用」的做法 —— 否则解锁过的访客每次刷新
-            都会先看到没有 gis 的导航、再跳出来一条，明显是「闪烁」。
-            首帧应用见 <head> 里的内联脚本。
-
-         ⚠️ 输入框**不加 pattern/autocomplete 提示**：它是个彩蛋不是登录框，
+    <!-- 设置（2026-10-14 新增；2026-12-20 GIS 独立剥离后保留此弹窗作为后续彩蛋入口）
+         右上角齿轮按钮打开，目前保留「神秘码」输入框。
+         ⚠️ 输入框不加 pattern/autocomplete 提示：它是个彩蛋不是登录框，
             浏览器不该弹密码管理器；同理没有 <form>，避免回车触发提交行为。 -->
     <div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
       <div class="modal-scrim" data-modal-close></div>
@@ -326,13 +303,6 @@
           </i>
           <span data-zh="Qmarkdownx" data-en="Qmarkdownx">Qmarkdownx</span>
           <span class="hint">qmarkdownx.qxtime.dev</span>
-        </a>
-        <a href="https://gis.qxtime.dev/" id="gisEntry" hidden>
-          <i class="ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24"><path d="M12 3.2L20.5 7.6l-8.5 4.4-8.5-4.4z"/><path d="M20.5 12L12 16.4 3.5 12"/><path d="M20.5 16.4L12 20.8l-8.5-4.4"/></svg>
-          </i>
-          <span data-zh="GIS 学习指南" data-en="GIS Study Guide">GIS 学习指南</span>
-          <span class="hint">gis.qxtime.dev</span>
         </a>
         </div>
       </nav>
@@ -622,6 +592,6 @@
       </div>
     </div>
 
-    <script src="js/app.js?v=fac6b9727f"></script>
+    <script src="js/app.js?v=fd783bae8e"></script>
   </body>
 </html>
