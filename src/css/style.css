@@ -4494,7 +4494,7 @@ html[data-egg="aero"] .aero-dock {
 .ai-pet:hover .ai-pet-body {
   transform: translateY(-3px);
 }
-.ai-pet.is-walk .ai-pet-body {
+.ai-pet.is-walk:not(.has-walk) .ai-pet-body {
   animation: aiPetStep .56s ease-in-out infinite alternate;
 }
 @keyframes aiPetStep {
@@ -4521,19 +4521,37 @@ html[data-egg="aero"] .aero-dock {
   background: radial-gradient(ellipse at center, rgba(var(--ai-rgb, 192, 152, 255), .45) 0%, rgba(0, 0, 0, .42) 55%, transparent 78%);
   pointer-events: none;
 }
-.ai-pet-sprite {
-  position: relative;
+.ai-pet-sprite,
+.ai-pet-walk {
+  position: absolute;
+  inset: 0;
   z-index: 1;
   width: 68px;
   height: 102px;
   background-repeat: no-repeat;
-  background-size: 400% 100%;
-  background-position: calc(var(--frame, 0) * 100% / 3) 0;
   image-rendering: pixelated;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .48));
-  transition: transform .18s ease;
 }
-.ai-pet.is-flip .ai-pet-sprite {
+.ai-pet-sprite {
+  background-size: 400% 100%;
+  background-position: calc(var(--frame, 0) * 100% / 3) 0;
+}
+.ai-pet-walk {
+  background-size: calc(var(--wcols, 12) * 100%) 100%;
+  background-position: calc(var(--wframe, 0) * 100% / (var(--wcols, 12) - 1)) 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.ai-pet.is-flip:not(.has-walk) .ai-pet-sprite {
+  transform: scaleX(-1);
+}
+.ai-pet.is-walking-sprite .ai-pet-sprite {
+  opacity: 0;
+}
+.ai-pet.is-walking-sprite .ai-pet-walk {
+  opacity: 1;
+}
+.ai-pet.is-walk-right .ai-pet-walk {
   transform: scaleX(-1);
 }
 .ai-pet-tag {
@@ -4812,7 +4830,8 @@ body.has-ai-pets .scroll-cue:hover {
     height: 81px;
     bottom: 42px;
   }
-  .ai-pet-sprite {
+  .ai-pet-sprite,
+  .ai-pet-walk {
     width: 54px;
     height: 81px;
   }

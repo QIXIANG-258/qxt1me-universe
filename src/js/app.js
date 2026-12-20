@@ -769,6 +769,8 @@
       rgb: "192, 152, 255",
       fx: "twinstar",
       notes: [587.33, 739.99, 880.0, 1174.66],
+      walkFrames: 12,
+      walkFps: 10.5,
       role: { zh: "双子猫娘 · 星光多模态", en: "Twin-Star Catgirl · Multimodal" },
       aliases: ["gemini", "双子", "猫娘", "双子猫娘", "google ai"],
       lines: {
@@ -1567,6 +1569,7 @@
     var lines = isEn ? g.lines.en : g.lines.zh;
     var text = lines[pet.lineIdx % lines.length];
     pet.lineIdx = (pet.lineIdx + 1) % lines.length;
+    pet.pauseUntil = Math.max(pet.pauseUntil, performance.now() + 1400);
     petHop(pet, true);
     petSpeak(pet, text, 4600);
   }
@@ -1601,30 +1604,41 @@
 
   function createPetNode(id, startX, dir) {
     var g = AI_GIRLS[id];
+    var hasWalk = !!(g && g.walkFrames);
     var el = document.createElement("div");
-    el.className = "ai-pet";
+    el.className = "ai-pet" + (hasWalk ? " has-walk" : "");
     el.setAttribute("role", "button");
     el.setAttribute("tabindex", "0");
     el.setAttribute("aria-label", g.name + " · " + g.role.zh);
     el.style.setProperty("--ai-c", g.color);
     el.style.setProperty("--ai-rgb", g.rgb);
+    var walkHtml = hasWalk
+      ? '<div class="ai-pet-walk" style="--wcols:' + g.walkFrames + ';--wframe:0;background-image:url(\'img/aigirls/walk-' + id + '.webp\')"></div>'
+      : "";
     el.innerHTML =
       '<div class="ai-pet-bubble" role="status" aria-live="polite"></div>' +
       '<div class="ai-pet-body">' +
         '<span class="ai-pet-shadow" aria-hidden="true"></span>' +
         '<div class="ai-pet-sprite" style="background-image:url(\'img/aigirls/anim-' + id + '.webp\')"></div>' +
+        walkHtml +
       "</div>" +
       '<span class="ai-pet-tag">' + g.name + "</span>";
 
+    var isMob = (window.innerWidth || 1280) <= 640;
     var pet = {
       id: id,
       el: el,
       sprite: el.querySelector(".ai-pet-sprite"),
+      walkEl: el.querySelector(".ai-pet-walk"),
+      walkFrames: hasWalk ? g.walkFrames : 0,
+      walkFps: (g && g.walkFps) || 10.5,
+      walkPhase: 0,
+      walkFrame: 0,
       bubble: el.querySelector(".ai-pet-bubble"),
       x: startX,
       dir: dir || 1,
-      speed: 24 + Math.random() * 14,
-      pauseUntil: performance.now() + 900 + Math.random() * 1600,
+      speed: hasWalk ? (isMob ? 48 : 64) : (24 + Math.random() * 14),
+      pauseUntil: performance.now() + (hasWalk ? 550 : (900 + Math.random() * 1600)),
       nextIdleBlink: performance.now() + 2600 + Math.random() * 3800,
       lineIdx: 0,
       clickTimer: null,
@@ -1635,6 +1649,7 @@
 
     el.style.transform = "translate3d(" + Math.round(pet.x) + "px, 0, 0)";
     if (pet.dir < 0) el.classList.add("is-flip");
+    if (hasWalk && pet.dir > 0) el.classList.add("is-walk-right");
 
     el.addEventListener("click", function (ev) {
       ev.stopPropagation();
@@ -1668,40 +1683,54 @@
 
     for (var i = 0; i < aiPets.length; i++) {
       var pet = aiPets[i];
-      if (!reduced && !pet.el.matches(":hover")) {
+      var busy = pet.el.classList.contains("is-hop") || pet.el.matches(":hover");
+      if (!reduced && !busy) {
         if (ts >= pet.pauseUntil) {
           pet.x += pet.dir * pet.speed * dt;
           pet.el.classList.add("is-walk");
+          if (pet.walkFrames && pet.walkEl) {
+            pet.el.classList.add("is-walking-sprite");
+            pet.el.classList.toggle("is-walk-right", pet.dir > 0);
+            pet.walkPhase = (pet.walkPhase + dt * pet.walkFps) % pet.walkFrames;
+            var wf = Math.floor(pet.walkPhase);
+            if (wf !== pet.walkFrame) {
+              pet.walkFrame = wf;
+              pet.walkEl.style.setProperty("--wframe", String(wf));
+            }
+          }
           if (pet.x <= b.minX) {
             pet.x = b.minX;
             pet.dir = 1;
             pet.el.classList.remove("is-flip");
+            pet.el.classList.add("is-walk-right");
             pet.pauseUntil = ts + 1400 + Math.random() * 2200;
-            pet.el.classList.remove("is-walk");
+            pet.el.classList.remove("is-walk", "is-walking-sprite");
           } else if (pet.x >= b.maxX) {
             pet.x = b.maxX;
             pet.dir = -1;
             pet.el.classList.add("is-flip");
+            pet.el.classList.remove("is-walk-right");
             pet.pauseUntil = ts + 1400 + Math.random() * 2200;
-            pet.el.classList.remove("is-walk");
-          } else if (Math.random() < 0.0045) {
+            pet.el.classList.remove("is-walk", "is-walking-sprite");
+          } else if (Math.random() < (pet.walkFrames ? 0.0025 : 0.0045)) {
             pet.pauseUntil = ts + 1800 + Math.random() * 2800;
-            pet.el.classList.remove("is-walk");
+            pet.el.classList.remove("is-walk", "is-walking-sprite");
             if (Math.random() < 0.45) {
               pet.dir = -pet.dir;
               pet.el.classList.toggle("is-flip", pet.dir < 0);
+              pet.el.classList.toggle("is-walk-right", pet.dir > 0);
             }
           }
           pet.el.style.transform = "translate3d(" + Math.round(pet.x) + "px, 0, 0)";
         } else {
-          pet.el.classList.remove("is-walk");
+          pet.el.classList.remove("is-walk", "is-walking-sprite");
         }
-        if (ts >= pet.nextIdleBlink) {
+        if (ts >= pet.nextIdleBlink && !pet.el.classList.contains("is-walking-sprite")) {
           pet.nextIdleBlink = ts + 4500 + Math.random() * 5200;
           playPetAnim(pet);
         }
       } else {
-        pet.el.classList.remove("is-walk");
+        pet.el.classList.remove("is-walk", "is-walking-sprite");
       }
     }
     aiPetRaf = requestAnimationFrame(stepPets);
@@ -1806,7 +1835,12 @@
     for (var i = 0; i < AI_ORDER.length; i++) {
       var px = Math.round(b.minX + (span * i) / (AI_ORDER.length - 1));
       var pet = createPetNode(AI_ORDER[i], px, i % 2 === 0 ? 1 : -1);
-      pet.speed = 15 + (i % 3) * 6;
+      if (pet.walkFrames) {
+        pet.speed = 46;
+        pet.walkFps = 8.5;
+      } else {
+        pet.speed = 15 + (i % 3) * 6;
+      }
       lane.appendChild(pet.el);
       aiPets.push(pet);
     }
