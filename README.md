@@ -10,7 +10,16 @@
 | 线上 | <https://universe.qxtime.dev/>（2026-12-03 由 `universe.qxt1me.dpdns.org` 迁入） |
 | 仓库 | <https://github.com/QIXIANG-258/qxt1me-universe> |
 
-> 🆕 **2026-12-19 现状**：星云导航已扩展为 **4 团**（站点 / 外站 / Git 项目 / 云计算笔记本，收录 `blog` / `gear` / `2048` / `osu` / `Qmarkdownx` / `ai-draw` / Hugging Face，`gis` 当前保留暗码解锁）；Worker 除 `/api/visits`（汇总全站每日去重访问）外新增 `/api/ping` 边缘延迟探测；星云视频优先带透明通道 VP9 WebM（MP4 兜底），已修复首帧中心叠压与展开态中心标题对比度。日常发布走 `deploy.py prep universe`。
+> 🆕 **2026-12-31 现状**：
+> - **五重 NASA / JWST 真星云导航**（非对称五角星图，共 33 颗去重星标，全站采用 M3 Expressive 空间节律与双轨 `linear()` 弹簧）：
+>   1. **站点（7 颗星）**：`blog` / `gear` / `2048` / `osu` / `Qmarkdownx` / `CleanPlate` / `Bebop 丝网工坊`（蟹状星云）；
+>   2. **外站（7 颗星）**：WorldVectorLogo / xicons / Pexels / SearchGal / Anitabi / KHInsider / acg.rip（环状星云）；
+>   3. **Git 项目（5 颗星）**：`cleanplate` / `color-your-day` / `Qmarkdownx` / `dsh-theme-flandre` / `cowboy_bebop_style`（玫瑰红星云）；
+>   4. **云计算笔记本（5 颗星）**：osu! AI 制谱 / AI 绘画工作流 / Qmarkdownx FIM 微调 / 模型量化 / CleanPlate 去杂物（**Google Flow · 哈勃猫眼星云 NGC 6543** 透明循环 `cloud.webm`）；
+>   5. **Vibe Coding 灵感（9 颗星）**：Landing.love / Land-book / Awwwards / One Page Love / Lapa Ninja / 21st.dev / Siteinspire / Material Design 3 / Apple HIG · Layout（**Google Flow · JWST MIRI 幻影星系 M74** 紫罗兰旋涡透明循环 `vibe.webm`）。
+> - **Hub-and-Spoke 唯一星港拓扑**：站群全部 7 个子域名收敛为仅返回 `universe.qxtime.dev`，不再互相横向交叉引流；
+> - **服务端 Worker**：`/api/visits`（汇总全站 8 域每日去重访客，含 `cleanplate` / `bebop`）与 `/api/ping` 边缘延迟探测；
+> - **媒体与缓存**：`cloud` / `vibe` 星云视频（448×448 VP9 `yuva420p` 透明通道 + MP4 兜底）及首帧 WebP 均带 SHA-1 内容指纹 `?v=` 绕过 30 天缓存；`og-cover.png` 已重绘为五重星云 7 子站 `universe.qxtime.dev` 分享卡。日常发布走 `deploy.py prep universe`。
 
 ---
 
@@ -151,7 +160,7 @@ node _tools/probe_universe.js
 **验线上**（这个才是真验收）：
 
 ```bash
-set PROBE_URL=https://universe.qxt1me.dpdns.org/
+set PROBE_URL=https://universe.qxtime.dev/
 node _tools/probe_universe.js
 ```
 

@@ -4,83 +4,121 @@
 <meta charset="UTF-8">
 <title>universe og:image 卡片图（1200×630）</title>
 <style>
-  /* 这张页面只用于**生成分享卡片**，不进站点产物。
-     字体用站点自己的（同目录相对路径解析），保证卡片与站内同一套字。 */
   @import url("css/fonts.css");
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
 
   body {
-    /* 与站内一致的深色态底：--bg-rgb: 24,24,24 的卡片色 */
-    background: #181818;
+    background: #0d1018;
     color: #f2f1ed;
     font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
     position: relative;
     display: flex; flex-direction: column;
-    /* 上留白略大于下：标题区是主角，底部站点条贴着下沿收住 */
-    justify-content: center;
-    gap: 58px;
-    padding: 0 84px;
+    justify-content: space-between;
+    padding: 68px 80px 58px;
   }
 
-  /* 微弱网格底纹 —— 延续 gear 卡片的「索引」质感，站群视觉同族 */
   .grid {
     position: absolute; inset: 0;
     background-image:
-      linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
+      linear-gradient(rgba(255,255,255,.024) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.024) 1px, transparent 1px);
     background-size: 40px 40px;
   }
-  .glow { position: absolute; border-radius: 50%; filter: blur(80px); }
+
+  /* 深空星云背景氛围 */
+  .glow { position: absolute; border-radius: 50%; filter: blur(90px); }
   .glow.a {
-    width: 720px; height: 720px; left: -240px; top: -300px;
-    background: radial-gradient(circle, rgba(96,84,58,.72) 0%, rgba(96,84,58,0) 68%);
+    width: 680px; height: 680px; left: -240px; top: -280px;
+    background: radial-gradient(circle, rgba(96,84,58,.46) 0%, rgba(96,84,58,0) 70%);
   }
   .glow.b {
-    width: 660px; height: 660px; right: -260px; bottom: -320px;
-    background: radial-gradient(circle, rgba(52,58,78,.66) 0%, rgba(52,58,78,0) 68%);
+    width: 640px; height: 640px; right: -140px; top: -180px;
+    background: radial-gradient(circle, rgba(139,92,246,.34) 0%, rgba(139,92,246,0) 70%);
+  }
+  .glow.c {
+    width: 560px; height: 560px; right: 160px; bottom: -260px;
+    background: radial-gradient(circle, rgba(56,189,248,.24) 0%, rgba(56,189,248,0) 70%);
   }
 
-  .top { position: relative; }
+  /* 右侧真实 NASA/JWST 星云缩影 */
+  .nebula-art {
+    position: absolute; right: 44px; top: 38px; width: 410px; height: 410px;
+    pointer-events: none;
+  }
+  .nebula-art img {
+    position: absolute; object-fit: contain; pointer-events: none;
+  }
+  .nebula-art .n-vibe {
+    width: 268px; height: 268px; right: 0; top: 22px; opacity: .94;
+    filter: drop-shadow(0 0 28px rgba(168,85,247,.32));
+  }
+  .nebula-art .n-cloud {
+    width: 196px; height: 196px; left: 10px; top: 0; opacity: .88;
+    filter: drop-shadow(0 0 24px rgba(56,189,248,.26));
+  }
+  .nebula-art .n-sites {
+    width: 204px; height: 204px; left: 26px; bottom: 0; opacity: .90;
+    filter: drop-shadow(0 0 24px rgba(201,168,106,.24));
+  }
+
+  .top { position: relative; max-width: 700px; }
   .eyebrow {
-    font-size: 18px; letter-spacing: .34em; text-transform: uppercase;
-    color: rgba(201,168,106,.92);
+    font-size: 17px; letter-spacing: .34em; text-transform: uppercase;
+    color: rgba(201,168,106,.94);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .eyebrow span.dot {
+    width: 5px; height: 5px; border-radius: 50%; background: rgba(192,132,252,.9);
   }
   h1 {
     font-family: "QX Serif", Georgia, "Songti SC", serif;
-    font-size: 92px; font-weight: 600; line-height: 1.06; margin-top: 20px;
+    font-size: 84px; font-weight: 600; line-height: 1.08; margin-top: 20px;
     letter-spacing: .01em;
   }
   .sub {
-    margin-top: 24px; font-size: 24px; line-height: 1.7;
-    color: rgba(242,241,237,.70);
+    margin-top: 22px; font-size: 22px; line-height: 1.65;
+    color: rgba(242,241,237,.72);
   }
 
-  /* 底部三个子站 —— 卡片要一眼说清「这是个导航总入口」 */
-  .sites { position: relative; display: flex; gap: 30px; }
-  .site {
-    display: flex; align-items: center; gap: 12px;
-    padding: 15px 22px;
+  .bottom {
+    position: relative;
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px;
+  }
+  .pills {
+    display: flex; flex-wrap: wrap; gap: 10px 12px;
+    max-width: 790px;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 16px;
     border: 1px solid rgba(255,255,255,.14);
-    border-radius: 6px;
-    background: rgba(255,255,255,.035);
+    border-radius: 999px;
+    background: rgba(255,255,255,.045);
+    font-size: 17px; letter-spacing: .02em;
+    color: rgba(242,241,237,.92);
   }
-  .site svg {
-    width: 26px; height: 26px;
-    stroke: rgba(201,168,106,.95); fill: none;
-    stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
-    flex: none;
+  .pill i {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #c9a86a; display: inline-block;
   }
-  .site .nm { font-size: 21px; letter-spacing: .04em; }
-  .site .dm {
-    font-size: 13px; letter-spacing: .02em;
-    color: rgba(242,241,237,.42); margin-left: 2px;
+  .pill.vibe i { background: #c084fc; }
+  .pill.cloud i { background: #38bdf8; }
+
+  .meta {
+    text-align: right; flex: none;
+  }
+  .clusters {
+    font-size: 15px; letter-spacing: .12em;
+    color: rgba(242,241,237,.52);
+    margin-bottom: 6px;
   }
   .domain {
-    position: absolute; right: 0; bottom: 4px;
-    font-size: 18px; letter-spacing: .05em;
-    color: rgba(201,168,106,.85);
+    font-size: 22px; letter-spacing: .05em;
+    color: rgba(201,168,106,.95);
+    font-weight: 500;
   }
 </style>
 </head>
@@ -88,27 +126,34 @@
   <div class="grid"></div>
   <div class="glow a"></div>
   <div class="glow b"></div>
+  <div class="glow c"></div>
 
-  <div class="top">
-    <div class="eyebrow">UNIVERSE</div>
-    <h1>憩想 · 站群总入口</h1>
-    <p class="sub">把散落在不同子域名的站点收在一处 —— 方便找到，也方便继续加新的。</p>
+  <div class="nebula-art" aria-hidden="true">
+    <img class="n-cloud" src="img/nebula/cloud.webp" alt="">
+    <img class="n-sites" src="img/nebula/sites.webp" alt="">
+    <img class="n-vibe" src="img/nebula/vibe.webp" alt="">
   </div>
 
-  <div class="sites">
-    <div class="site">
-      <svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/></svg>
-      <span class="nm">摄影博客</span>
+  <div class="top">
+    <div class="eyebrow">UNIVERSE <span class="dot"></span> 5 NEBULAE · 7 SUBDOMAINS</div>
+    <h1>憩想 · 星系总入口</h1>
+    <p class="sub">把摄影博客、器材库、独立工具与灵感星云收在一片深空里。</p>
+  </div>
+
+  <div class="bottom">
+    <div class="pills">
+      <span class="pill"><i></i>摄影博客</span>
+      <span class="pill"><i></i>器材筛选库</span>
+      <span class="pill"><i></i>2048</span>
+      <span class="pill"><i></i>osu! Lab</span>
+      <span class="pill"><i></i>Qmarkdownx</span>
+      <span class="pill cloud"><i></i>CleanPlate</span>
+      <span class="pill vibe"><i></i>Bebop 丝网工坊</span>
     </div>
-    <div class="site">
-      <svg viewBox="0 0 24 24"><path d="M4 7.5h17v3H4z"/><path d="M5 10.5v9h14v-9"/><path d="M10 14h4"/></svg>
-      <span class="nm">器材筛选库</span>
+    <div class="meta">
+      <div class="clusters">五重 NASA / JWST 星云导航</div>
+      <div class="domain">universe.qxtime.dev</div>
     </div>
-    <div class="site">
-      <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/></svg>
-      <span class="nm">2048</span>
-    </div>
-    <div class="domain">universe.qxt1me.dpdns.org</div>
   </div>
 </body>
 </html>
