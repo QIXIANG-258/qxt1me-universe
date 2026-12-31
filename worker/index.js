@@ -80,6 +80,8 @@ const CLUSTER_SITES = {
   "2048": "https://2048.qxtime.dev",
   osu: "https://osu.qxtime.dev",
   qmarkdownx: "https://qmarkdownx.qxtime.dev",
+  cleanplate: "https://cleanplate.qxtime.dev",
+  bebop: "https://bebop.qxtime.dev",
 };
 
 const ALLOWED_ORIGINS = new Set([
@@ -171,6 +173,8 @@ export default {
           ["2048", "https://2048.qxtime.dev/"],
           ["osu", "https://osu.qxtime.dev/"],
           ["qmarkdownx", "https://qmarkdownx.qxtime.dev/"],
+          ["cleanplate", "https://cleanplate.qxtime.dev/"],
+          ["bebop", "https://bebop.qxtime.dev/"],
         ];
         const entries = await Promise.all(
           targets.map(async ([k, u]) => [k, await probeSite(u)])
@@ -202,7 +206,7 @@ export default {
     if (request.method === "GET") {
       if (url.searchParams.get("cluster") === "1") {
         try {
-          const keys = ["blog", "gear", "2048", "osu", "qmarkdownx"];
+          const keys = ["blog", "gear", "2048", "osu", "qmarkdownx", "cleanplate", "bebop"];
           const [uv, ...others] = await Promise.all([
             readCounts(env, date),
             ...keys.map((k) => readSiteCounts(env, k, date)),

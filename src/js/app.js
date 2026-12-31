@@ -46,6 +46,8 @@
   var G2048 = "https://2048.qxtime.dev/";
   var OSU = "https://osu.qxtime.dev/";
   var QMD = "https://qmarkdownx.qxtime.dev/";
+  var CLEANPLATE = "https://cleanplate.qxtime.dev/";
+  var BEBOP = "https://bebop.qxtime.dev/";
 
   /* 站点直达。前缀对应「站点」栏里的站名，不是站内某页 ——
      universe 只负责把前缀解析到「哪个站」。
@@ -61,7 +63,10 @@
     "game:": G2048,
     "osu:": OSU,        /* osu! Lab 谱面预览与 AI 制谱台（2026-12-09 上线） */
     "md:": QMD,         /* Qmarkdownx 微内核模块化 Markdown 工具（2026-12-14 上线） */
-    "qmd:": QMD
+    "qmd:": QMD,
+    "cp:": CLEANPLATE,  /* CleanPlate 光学暗房官网（2026-12-26 上线） */
+    "cleanplate:": CLEANPLATE,
+    "bebop:": BEBOP     /* Bebop 丝网印工坊（2026-12-26 上线） */
   };
 
   /* ---------------------------------------------------------
@@ -1250,11 +1255,13 @@
     function visitTargets() {
       var isEn = document.documentElement.lang === "en";
       return [
-        { key: "blog", url: BLOG,  label: isEn ? "Photo Blog" : "摄影博客" },
-        { key: "gear", url: GEAR,  label: isEn ? "Gear Index" : "器材筛选库" },
-        { key: "2048", url: G2048, label: isEn ? "2048 Game"  : "2048 小游戏" },
-        { key: "osu",        url: OSU,   label: isEn ? "osu! Lab"   : "osu! 音游工具" },
-        { key: "qmarkdownx", url: QMD,   label: "Qmarkdownx" }
+        { key: "blog",       url: BLOG,       label: isEn ? "Photo Blog" : "摄影博客" },
+        { key: "gear",       url: GEAR,       label: isEn ? "Gear Index" : "器材筛选库" },
+        { key: "2048",       url: G2048,      label: isEn ? "2048 Game"  : "2048 小游戏" },
+        { key: "osu",        url: OSU,        label: isEn ? "osu! Lab"   : "osu! 音游工具" },
+        { key: "qmarkdownx", url: QMD,        label: "Qmarkdownx" },
+        { key: "cleanplate", url: CLEANPLATE, label: "CleanPlate" },
+        { key: "bebop",      url: BEBOP,      label: isEn ? "Bebop Studio" : "Bebop 工坊" }
       ];
     }
 
@@ -1436,17 +1443,18 @@
   var activeCluster = null;
   var driftReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // 固定星云系构图：四团星云呈不对称深空星系菱形排布（相对 .boards 中心）
+  // 固定星云系构图：五团星云呈不对称深空星系五角星阵排布（相对 .boards 中心）
   function getSystemPositions() {
     var bw = (boardsEl && boardsEl.clientWidth) ? boardsEl.clientWidth : Math.min(1180, window.innerWidth || 1280);
     var bh = (boardsEl && boardsEl.clientHeight) ? boardsEl.clientHeight : 540;
-    var rx = Math.min(350, Math.max(220, bw * 0.305));
-    var ry = Math.min(126, Math.max(76, bh * 0.21));
+    var rx = Math.min(410, Math.max(250, bw * 0.345));
+    var ry = Math.min(144, Math.max(84, bh * 0.245));
     return [
-      { x: -rx * 0.98, y: -ry * 0.62 }, // sites（蟹状星云 · 左上主星云）
-      { x: -rx * 0.24, y:  ry * 0.88 }, // ext（螺旋星云 · 左下伴星云）
-      { x:  rx * 0.98, y:  ry * 0.48 }, // git（玫瑰星云 · 右下伴星云）
-      { x:  rx * 0.36, y: -ry * 0.78 }  // cloud（翡翠星云 · 云计算笔记本 · 中上伴星云）
+      { x: -rx * 0.96, y: -ry * 0.44 }, // sites（蟹状星云 · 左上主星云）
+      { x: -rx * 0.38, y:  ry * 0.88 }, // ext（螺旋星云 · 左下伴星云）
+      { x:  rx * 0.38, y:  ry * 0.84 }, // git（玫瑰星云 · 右下伴星云）
+      { x: -rx * 0.04, y: -ry * 0.90 }, // cloud（猫眼星云 NGC 6543 · 云计算笔记本 · 顶中伴星云）
+      { x:  rx * 0.94, y: -ry * 0.34 }  // vibe（双喷流蝴蝶星云 M2-9 · Vibe Coding 灵感 · 右上伴星云）
     ];
   }
 
@@ -1473,8 +1481,16 @@
     orbit.setAttribute("stroke-dasharray", "3 7");
     nebulaWebEl.appendChild(orbit);
 
-    // 四团星云之间的微弱引力弧线（星云系连线）
-    var pairs = p.length >= 4 ? [
+    // 星云系之间的微弱引力弧线（星云系连线）
+    var pairs = p.length >= 5 ? [
+      [p[0], p[1],  0.14],
+      [p[1], p[2],  0.10],
+      [p[2], p[4],  0.14],
+      [p[4], p[3],  0.12],
+      [p[3], p[0],  0.12],
+      [p[1], p[3], -0.08],
+      [p[2], p[3],  0.08]
+    ] : p.length >= 4 ? [
       [p[0], p[1],  0.14],
       [p[1], p[2],  0.12],
       [p[2], p[3],  0.14],
@@ -1525,8 +1541,10 @@
     var sats = visibleSats(cl);
     var n = sats.length;
     var vw = window.innerWidth || 1280;
-    var rx = Math.round(Math.min(340, Math.max(220, vw * 0.27)));
-    var ry = n >= 6 ? 168 : 152;
+    var rx = n >= 8
+      ? Math.round(Math.min(408, Math.max(248, vw * 0.305)))
+      : Math.round(Math.min(340, Math.max(220, vw * 0.27)));
+    var ry = n >= 8 ? 186 : (n >= 6 ? 168 : 152);
     cl.style.setProperty("--rx", rx + "px");
     cl.style.setProperty("--ry", ry + "px");
     var startAngle = n === 2 ? Math.PI : -Math.PI / 2;
@@ -1944,12 +1962,14 @@
     function clusterTargets() {
       var isEn = document.documentElement.lang === "en";
       return [
-        { key: "universe", label: isEn ? "universe" : "universe · 总入口" },
-        { key: "blog",     label: isEn ? "Photo Blog" : "摄影博客" },
-        { key: "gear",     label: isEn ? "Gear Index" : "器材筛选库" },
-        { key: "2048",     label: isEn ? "2048 Game" : "2048 小游戏" },
+        { key: "universe",   label: isEn ? "universe" : "universe · 总入口" },
+        { key: "blog",       label: isEn ? "Photo Blog" : "摄影博客" },
+        { key: "gear",       label: isEn ? "Gear Index" : "器材筛选库" },
+        { key: "2048",       label: isEn ? "2048 Game" : "2048 小游戏" },
         { key: "osu",        label: isEn ? "osu! Lab" : "osu! 音游工具" },
-        { key: "qmarkdownx", label: "Qmarkdownx" }
+        { key: "qmarkdownx", label: "Qmarkdownx" },
+        { key: "cleanplate", label: "CleanPlate" },
+        { key: "bebop",      label: isEn ? "Bebop Studio" : "Bebop 工坊" }
       ];
     }
 
